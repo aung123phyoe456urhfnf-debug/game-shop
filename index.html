@@ -251,7 +251,7 @@
       <div id="adminPanel" class="hidden">
         <div class="card">
           <h3 style="margin-top:0;">Package အသစ်ထည့်ရန်</h3>
-          <input id="pkgGame" placeholder="Game (ဥပမာ Mobile Legends, PUBG Mobile)" />
+          <input id="pkgGame" placeholder="Game (Mobile Legends, PUBG Mobile, Telegram, CapCut)" />
           <input id="pkgName" placeholder="Package name" />
           <input id="pkgPrice" type="number" placeholder="Price MMK" />
           <button class="btn ok" id="addPkgBtn" style="width:100%;">ထည့်မည်</button>
@@ -284,6 +284,8 @@
       { id: "ff", name: "Free Fire Global", tag: "FF", sold: "100K+ Sold" },
       { id: "coc", name: "Clash Of Clans", tag: "COC", sold: "10K+ Sold" },
       { id: "roblox", name: "Roblox", tag: "RBX", sold: "10K+ Sold" },
+      { id: "tg", name: "Telegram", tag: "TG", sold: "Premium / Stars" },
+      { id: "capcut", name: "CapCut", tag: "CC", sold: "Pro Accounts" },
       { id: "apps", name: "Apps & Subscriptions", tag: "PRO", sold: "10K+ Sold" }
     ];
 
@@ -394,12 +396,24 @@
 
     function matchesSelectedGame(pkg) {
       if (!selectedGame || selectedGame === "All Packages") return true;
-      const gameCol = (pkg.game ?? "").toLowerCase();
+      const gameCol = (pkg.game ?? "").trim().toLowerCase();
       const nameCol = (pkg.name ?? pkg.title ?? "").toLowerCase();
+
       if (gameCol) return gameCol.includes(selectedGame.toLowerCase());
-      if (selectedGame === "Mobile Legends") return nameCol.includes("diamond") || nameCol.includes("mlbb") || nameCol.includes("weekly pass") || nameCol.includes("twilight");
-      if (selectedGame === "PUBG Mobile") return nameCol.includes("uc") || nameCol.includes("pubg") || nameCol.includes("royale pass");
-      return true;
+
+      if (selectedGame === "PUBG Mobile") {
+        return /\buc\b|pubg|royale pass|prime/.test(nameCol);
+      }
+      if (selectedGame === "Mobile Legends") {
+        return /\bdia\b|diamond|mlbb|weekly pass|twilight|first purchase|mythic emblem|upgradable|recharge/.test(nameCol);
+      }
+      if (selectedGame === "Telegram") {
+        return /telegram|\btg\b|stars|premium/.test(nameCol);
+      }
+      if (selectedGame === "CapCut") {
+        return /capcut|\bpro\b/.test(nameCol);
+      }
+      return false;
     }
 
     function renderPackages() {
@@ -409,7 +423,7 @@
         const matchGame = matchesSelectedGame(p);
         const matchQ = !q || name.includes(q);
         const matchCat = selectedCat === "ALL"
-          || (selectedCat === "Pass" && (name.includes("pass") || name.includes("prime") || name.includes("bundle")))
+          || (selectedCat === "Pass" && (name.includes("pass") || name.includes("prime") || name.includes("bundle") || name.includes("premium") || name.includes("pro")))
           || (selectedCat === "2x" && name.includes("2x"))
           || (selectedCat === "Other" && !name.includes("pass") && !name.includes("2x"));
         return matchGame && matchQ && matchCat;
@@ -417,7 +431,7 @@
 
       const grid = document.getElementById("pkgGrid");
       if (!filtered.length) {
-        grid.innerHTML = `<div class="card muted" style="grid-column:1/-1;">ဒီ game အတွက် package မရှိသေးပါ။ Account → Admin ထဲမှာ ထည့်ကြည့်ပါ။</div>`;
+        grid.innerHTML = `<div class="card muted" style="grid-column:1/-1;">ဒီ category အတွက် package မရှိသေးပါ။ Account → Admin ထဲမှာ ထည့်ကြည့်ပါ။</div>`;
         return;
       }
 
