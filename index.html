@@ -192,26 +192,22 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://YOUR_PROJECT_REF.supabase.co';
-    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    const SUPABASE_URL = 'https://dxhcveypznieqmwxbvbg.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR4aGN2ZXlwem5pZXFtd3hidmJnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2NTc2MjIsImV4cCI6MjExMzIzMzYyMn0.CauliPL56cQye6dyH1H_TAhpNzTCHpBrS1KVK9dAxGM';
 
     const FALLBACK_PACKAGES = [
-      { id: 1, game: 'Mobile Legends', name: '86 Diamonds', price: 5800 },
-      { id: 2, game: 'PUBG Mobile', name: '60 UC', price: 4200 },
-      { id: 3, game: 'Free Fire Global', name: '100 Diamonds', price: 3900 },
-      { id: 4, game: 'Honor of Kings', name: '80 Tokens', price: 4500 },
-      { id: 5, game: 'Magic Chess Go Go', name: 'Weekly Pass', price: 6500 },
-      { id: 6, game: 'Clash Of Clans', name: 'Gold Pass', price: 24500 },
-      { id: 7, game: 'Roblox', name: '400 Robux', price: 21000 },
-      { id: 8, game: 'CapCut', name: 'Pro 1 Month', price: 12000 },
-      { id: 9, game: 'Telegram', name: 'Premium 1 Month', price: 18500 }
+      { id: 1, game: 'Mobile Legends', name: '86 Diamonds', price_mmk: 5800 },
+      { id: 2, game: 'PUBG Mobile', name: '60 UC', price_mmk: 4200 },
+      { id: 3, game: 'Free Fire Global', name: '100 Diamonds', price_mmk: 3900 },
+      { id: 4, game: 'Honor of Kings', name: '80 Tokens', price_mmk: 4500 },
+      { id: 5, game: 'Magic Chess Go Go', name: 'Weekly Pass', price_mmk: 6500 },
+      { id: 6, game: 'Clash Of Clans', name: 'Gold Pass', price_mmk: 24500 },
+      { id: 7, game: 'Roblox', name: '400 Robux', price_mmk: 21000 },
+      { id: 8, game: 'CapCut', name: 'Pro 1 Month', price_mmk: 12000 },
+      { id: 9, game: 'Telegram', name: 'Premium 1 Month', price_mmk: 18500 }
     ];
 
-    const state = {
-      packages: [],
-      orders: [],
-      isAdmin: false
-    };
+    const state = { packages: [], orders: [], isAdmin: false };
 
     const el = {
       banner: document.getElementById('dbErrorBanner'),
@@ -243,6 +239,8 @@
       receiptInput: document.getElementById('receiptInput')
     };
 
+    const getPkgPrice = (pkg) => Number(pkg?.price_mmk ?? pkg?.price ?? 0);
+
     function showSection(name) {
       el.shopSection.classList.toggle('active', name === 'shop');
       el.historySection.classList.toggle('active', name === 'history');
@@ -263,9 +261,6 @@
     }
 
     async function sbFetch(path, options = {}) {
-      if (SUPABASE_URL.includes('YOUR_PROJECT_REF') || SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY')) {
-        throw new Error('Supabase URL/Key မထည့်ရသေးပါ');
-      }
       const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
         ...options,
         headers: {
@@ -276,17 +271,14 @@
           ...(options.headers || {})
         }
       });
-      if (!res.ok) {
-        const text = await res.text();
-        throw new Error(text || `HTTP ${res.status}`);
-      }
+      if (!res.ok) throw new Error((await res.text()) || `HTTP ${res.status}`);
       return res.json();
     }
 
     async function loadPackages() {
       try {
         const rows = await sbFetch('packages?select=*&order=id.asc');
-        state.packages = rows.length ? rows : FALLBACK_PACKAGES;
+        state.packages = Array.isArray(rows) && rows.length ? rows : FALLBACK_PACKAGES;
         el.banner.style.display = 'none';
       } catch (err) {
         state.packages = FALLBACK_PACKAGES;
@@ -307,7 +299,7 @@
     }
 
     function renderGames() {
-      const games = [...new Set(state.packages.map((p) => p.game))];
+      const games = [...new Set(state.packages.map((p) => p.game).filter(Boolean))];
       el.gamesGrid.innerHTML = games.map((game) => {
         const count = state.packages.filter((p) => p.game === game).length;
         return `
@@ -331,7 +323,7 @@
         <div class="pkg-item">
           <div>
             <div style="font-weight:600;">${pkg.name}</div>
-            <div class="muted">${Number(pkg.price).toLocaleString()} MMK</div>
+            <div class="muted">${getPkgPrice(pkg).toLocaleString()} MMK</div>
           </div>
           <button type="button" class="primary" data-pkg-game="${game}" data-pkg-id="${pkg.id}">ဝယ်မည်</button>
         </div>
@@ -347,11 +339,9 @@
     }
 
     function populateGameSelect(preselectedGame = '') {
-      const games = [...new Set(state.packages.map((p) => p.game))];
+      const games = [...new Set(state.packages.map((p) => p.game).filter(Boolean))];
       el.gameSelect.innerHTML = games.map((g) => `<option value="${g}">${g}</option>`).join('');
-      if (preselectedGame && games.includes(preselectedGame)) {
-        el.gameSelect.value = preselectedGame;
-      }
+      if (preselectedGame && games.includes(preselectedGame)) el.gameSelect.value = preselectedGame;
       populatePackageSelect();
     }
 
@@ -359,7 +349,7 @@
       const game = el.gameSelect.value;
       const items = state.packages.filter((p) => p.game === game);
       el.packageSelect.innerHTML = items.map((p) => (
-        `<option value="${p.id}">${p.name} - ${Number(p.price).toLocaleString()} MMK</option>`
+        `<option value="${p.id}">${p.name} - ${getPkgPrice(p).toLocaleString()} MMK</option>`
       )).join('');
     }
 
@@ -369,7 +359,7 @@
         <div class="order-row">
           <div>
             <div style="font-weight:700;">${o.game || ''} - ${o.package_name || ''}</div>
-            <div class="muted">Player ID: ${o.player_id} · ${Number(o.price || 0).toLocaleString()} MMK</div>
+            <div class="muted">Player ID: ${o.player_id} · ${Number(o.price ?? o.price_mmk ?? 0).toLocaleString()} MMK</div>
           </div>
           <span class="badge">${o.status || 'pending'}</span>
         </div>
@@ -398,10 +388,7 @@
 
     async function updateOrderStatus(id, status) {
       try {
-        await sbFetch(`orders?id=eq.${id}`, {
-          method: 'PATCH',
-          body: JSON.stringify({ status })
-        });
+        await sbFetch(`orders?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ status }) });
         await loadOrders();
       } catch {
         state.orders = state.orders.map((o) => (String(o.id) === String(id) ? { ...o, status } : o));
@@ -410,49 +397,36 @@
       }
     }
 
-    // Event bindings
-    el.modeTopup.addEventListener('click', () => {
-      showSection('shop');
-      openTopupModal(el.gameSelect.value || '');
-    });
+    el.modeTopup.addEventListener('click', () => { showSection('shop'); openTopupModal(el.gameSelect.value || ''); });
     el.modeHistory.addEventListener('click', () => showSection('history'));
     el.ordersBtn.addEventListener('click', () => showSection('history'));
     el.closePackagesBtn.addEventListener('click', () => { el.packagesPanel.style.display = 'none'; });
-
     el.gameSelect.addEventListener('change', populatePackageSelect);
     el.closeTopupModal.addEventListener('click', closeTopupModalFn);
     el.cancelTopupBtn.addEventListener('click', closeTopupModalFn);
-    el.topupModal.addEventListener('click', (e) => {
-      if (e.target === el.topupModal) closeTopupModalFn();
-    });
+    el.topupModal.addEventListener('click', (e) => { if (e.target === el.topupModal) closeTopupModalFn(); });
 
     el.topupForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const pkgId = Number(el.packageSelect.value);
-      const pkg = state.packages.find((p) => Number(p.id) === pkgId);
+      const pkg = state.packages.find((p) => String(p.id) === String(el.packageSelect.value));
+      const price = pkg ? getPkgPrice(pkg) : 0;
       const payload = {
-        package_id: pkg ? pkg.id : null,
         game: el.gameSelect.value,
         package_name: pkg ? pkg.name : '',
-        price: pkg ? pkg.price : 0,
+        price,
         player_id: el.playerIdInput.value.trim(),
         receipt_name: el.receiptInput.files?.[0]?.name || '',
         status: 'pending'
       };
 
       try {
-        await sbFetch('orders', {
-          method: 'POST',
-          body: JSON.stringify(payload)
-        });
+        await sbFetch('orders', { method: 'POST', body: JSON.stringify(payload) });
         await loadOrders();
       } catch {
-        const localOrder = { id: Date.now(), ...payload };
-        state.orders.unshift(localOrder);
+        state.orders.unshift({ id: Date.now(), ...payload });
         localStorage.setItem('gs_local_orders', JSON.stringify(state.orders));
         renderOrders();
       }
-
       el.topupForm.reset();
       closeTopupModalFn();
       showSection('history');
@@ -473,7 +447,6 @@
       }
     });
 
-    // Init
     loadPackages();
     loadOrders();
   </script>
