@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Shop</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131b2e;
+      --line: #24304b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #2563eb;
+      --ok: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      padding-bottom: 64px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .tabs { display: flex; gap: 8px; }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+    }
+    button.secondary { background: #1e293b; border: 1px solid var(--line); }
+    button.ok { background: var(--ok); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #0d1322;
+      color: var(--text);
+      margin-top: 6px;
+      margin-bottom: 10px;
+    }
+    .hidden { display: none; }
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: #1e293b;
+      color: #cbd5e1;
+    }
+    .msg {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #172554;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h2 style="margin:0;">Game Shop</h2>
+      <div class="muted">Supabase live store</div>
+    </div>
+    <div class="tabs">
+      <button id="tabShop" class="secondary">Shop</button>
+      <button id="tabAdmin" class="secondary">Admin</button>
+    </div>
+  </div>
+
+  <div id="statusMsg" class="msg hidden"></div>
+
+  <!-- SHOP VIEW -->
+  <section id="shopView">
+    <div id="packagesList"></div>
+
+    <div id="orderBox" class="card hidden">
+      <h3 style="margin-top:0;">Order တင်ရန်</h3>
+      <div id="selectedPkgInfo" class="muted" style="margin-bottom:8px;"></div>
+      <label>Player ID / UID</label>
+      <input id="playerId" placeholder="ဥပမာ 123456789" />
+      <label>Receipt ပုံ (receipts bucket)</label>
+      <input id="receiptFile" type="file" accept="image/*" />
+      <div class="row">
+        <button id="submitOrderBtn" class="ok">Order ပို့မည်</button>
+        <button id="cancelOrderBtn" class="secondary">မလုပ်တော့</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN VIEW -->
+  <section id="adminView" class="hidden">
+    <div id="adminLock" class="card">
+      <h3 style="margin-top:0;">Admin PIN</h3>
+      <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN (1234)" />
+      <button id="unlockBtn">ဝင်မည်</button>
+    </div>
+
+    <div id="adminPanel" class="hidden">
+      <div class="card">
+        <h3 style="margin-top:0;">Package အသစ်ထည့်ရန်</h3>
+        <input id="pkgName" placeholder="Package name (ဥပမာ MLBB 86 Diamonds)" />
+        <input id="pkgPrice" type="number" placeholder="Price MMK" />
+        <button id="addPkgBtn" class="ok">ထည့်မည်</button>
+      </div>
+      <div id="ordersList"></div>
+    </div>
+  </section>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://dxhcveypznieqmwxbvbg.supabase.co";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const ADMIN_PIN = "1234";
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const shopView = document.getElementById("shopView");
+    const adminView = document.getElementById("adminView");
+    const packagesList = document.getElementById("packagesList");
+    const orderBox = document.getElementById("orderBox");
+    const selectedPkgInfo = document.getElementById("selectedPkgInfo");
+    const statusMsg = document.getElementById("statusMsg");
+    const ordersList = document.getElementById("ordersList");
+
+    let selectedPkg = null;
+
+    function notify(text) {
+      statusMsg.textContent = text;
+      statusMsg.classList.remove("hidden");
+    }
+
+    function showTab(tab) {
+      shopView.classList.toggle("hidden", tab !== "shop");
+      adminView.classList.toggle("hidden", tab !== "admin");
+      if (tab === "shop") loadPackages();
+    }
+
+    document.getElementById("tabShop").onclick = () => showTab("shop");
+    document.getElementById("tabAdmin").onclick = () => showTab("admin");
+
+    async function loadPackages() {
+      packagesList.innerHTML = `<div class="card muted">Packages ခေါ်နေသည်...</div>`;
+      const { data, error } = await supabase.from("packages").select("*").order("id", { ascending: true });
+      if (error) {
+        packagesList.innerHTML = `<div class="card">Error: ${error.message}</div>`;
+        return;
+      }
+      if (!data?.length) {
+        packagesList.innerHTML = `<div class="card muted">Package မရှိသေးပါ။ Admin ထဲမှာ ထည့်ကြည့်ပါ။</div>`;
+        return;
+      }
+      packagesList.innerHTML = data.map(p => `
+        <div class="card row">
+          <div>
+            <div><strong>${p.name ?? p.title ?? "Package"}</strong></div>
+            <div class="muted">${p.price_mmk ?? ""} MMK</div>
+          </div>
+          <button data-pkg='${JSON.stringify(p).replace(/'/g, "&apos;")}' class="select-pkg">ဝယ်မည်</button>
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".select-pkg").forEach(btn => {
+        btn.onclick = () => {
+          selectedPkg = JSON.parse(btn.getAttribute("data-pkg"));
+          selectedPkgInfo.textContent = `${selectedPkg.name ?? "Package"} — ${selectedPkg.price_mmk ?? ""} MMK`;
+          orderBox.classList.remove("hidden");
+        };
+      });
+    }
+
+    document.getElementById("cancelOrderBtn").onclick = () => {
+      selectedPkg = null;
+      orderBox.classList.add("hidden");
+    };
+
+    document.getElementById("submitOrderBtn").onclick = async () => {
+      const playerId = document.getElementById("playerId").value.trim();
+      const file = document.getElementById("receiptFile").files[0];
+      if (!selectedPkg || !playerId || !file) {
+        notify("Player ID နဲ့ receipt ပုံကို ပြည့်စုံအောင် ရွေးပါ။");
+        return;
+      }
+      notify("Receipt တင်နေသည်...");
+      const path = `${Date.now()}_${file.name.replace(/\s+/g, "_")}`;
+      const up = await supabase.storage.from("receipts").upload(path, file);
+      if (up.error) {
+        notify("Upload error: " + up.error.message);
+        return;
+      }
+      const { error } = await supabase.from("orders").insert({
+        package_id: selectedPkg.id,
+        package_name: selectedPkg.name ?? null,
+        price_mmk: selectedPkg.price_mmk ?? null,
+        player_id: playerId,
+        receipt_path: path,
+        status: "pending"
+      });
+      if (error) {
+        notify("Order error: " + error.message);
+        return;
+      }
+      document.getElementById("playerId").value = "";
+      document.getElementById("receiptFile").value = "";
+      orderBox.classList.add("hidden");
+      notify("Order တင်ပြီးပါပြီ။ Admin မှ စစ်ဆေးပေးပါမည်။");
+    };
+
+    document.getElementById("unlockBtn").onclick = async () => {
+      const pin = document.getElementById("pinInput").value.trim();
+      if (pin !== ADMIN_PIN) {
+        notify("PIN မှားနေပါသည်။");
+        return;
+      }
+      document.getElementById("adminLock").classList.add("hidden");
+      document.getElementById("adminPanel").classList.remove("hidden");
+      loadOrders();
+    };
+
+    document.getElementById("addPkgBtn").onclick = async () => {
+      const name = document.getElementById("pkgName").value.trim();
+      const price = Number(document.getElementById("pkgPrice").value);
+      if (!name || !price) {
+        notify("Package name နဲ့ price ထည့်ပါ။");
+        return;
+      }
+      const { error } = await supabase.from("packages").insert({ name, price_mmk: price });
+      if (error) {
+        notify("Add error: " + error.message);
+        return;
+      }
+      document.getElementById("pkgName").value = "";
+      document.getElementById("pkgPrice").value = "";
+      notify("Package ထည့်ပြီးပါပြီ။");
+      loadPackages();
+    };
+
+    async function loadOrders() {
+      ordersList.innerHTML = `<div class="card muted">Orders ခေါ်နေသည်...</div>`;
+      const { data, error } = await supabase.from("orders").select("*").order("id", { ascending: false });
+      if (error) {
+        ordersList.innerHTML = `<div class="card">Error: ${error.message}</div>`;
+        return;
+      }
+      ordersList.innerHTML = (data || []).map(o => `
+        <div class="card">
+          <div class="row">
+            <strong>#${o.id} — ${o.player_id ?? ""}</strong>
+            <span class="badge">${o.status ?? "pending"}</span>
+          </div>
+          <div class="muted">${o.package_name ?? ""} (${o.price_mmk ?? ""} MMK)</div>
+          <div class="muted" style="margin:6px 0;">Receipt: ${o.receipt_path ?? "-"}</div>
+          <div class="tabs">
+            <button class="ok" onclick="window.__setStatus(${o.id}, 'approved')">Approve</button>
+            <button class="secondary" onclick="window.__setStatus(${o.id}, 'rejected')">Reject</button>
+          </div>
+        </div>
+      `).join("") || `<div class="card muted">Order မရှိသေးပါ။</div>`;
+    }
+
+    window.__setStatus = async (id, status) => {
+      const { error } = await supabase.from("orders").update({ status }).eq("id", id);
+      if (error) return notify("Update error: " + error.message);
+      notify(`Order #${id} → ${status}`);
+      loadOrders();
+    };
+
+    loadPackages();
+  </script>
+</body>
+</html>
