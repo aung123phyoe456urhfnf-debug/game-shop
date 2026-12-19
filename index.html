@@ -160,7 +160,7 @@
       <div class="hero">
         <div>
           <div style="font-weight:800;font-size:16px;">Instant Top-Up Store</div>
-          <div class="muted">Supabase live packages & orders</div>
+          <div class="muted">MLBB & PUBG (Live) + All Games</div>
         </div>
         <button class="btn ok" id="backAllGamesBtn">Games</button>
       </div>
@@ -182,19 +182,11 @@
         </div>
         <input id="searchInput" class="search" placeholder="Search package..." />
 
-        <div class="chips" id="regionChips">
-          <button class="chip active" data-region="ALL">All</button>
-          <button class="chip" data-region="Global">Global</button>
-          <button class="chip" data-region="MY">MY</button>
-          <button class="chip" data-region="PH">PH</button>
-          <button class="chip" data-region="SG">SG</button>
-          <button class="chip" data-region="MM">MM</button>
-        </div>
-
         <div class="chips" id="catChips">
           <button class="chip active" data-cat="ALL">All</button>
-          <button class="chip" data-cat="Pass">Pass & Bundle</button>
-          <button class="chip" data-cat="2x">2x Diamond</button>
+          <button class="chip" data-cat="Pass">Pass & Membership</button>
+          <button class="chip" data-cat="Double">2x / Bonus</button>
+          <button class="chip" data-cat="Diamond">Diamond / Gem / UC</button>
           <button class="chip" data-cat="Other">Other</button>
         </div>
 
@@ -203,7 +195,7 @@
         <div id="orderBox" class="card hidden" style="margin-top:12px;">
           <h3 style="margin:0 0 6px;">Order တင်ရန်</h3>
           <div id="selectedPkgLabel" class="muted" style="margin-bottom:8px;"></div>
-          <input id="playerId" placeholder="Player ID / UID / Zone" />
+          <input id="playerId" placeholder="Player ID / UID / Username" />
           <input id="receiptFile" type="file" accept="image/*" />
           <div class="row">
             <button class="btn ok" id="submitOrderBtn" style="flex:1;">Order ပို့မည်</button>
@@ -255,7 +247,7 @@
 
       <div id="adminPanel" class="hidden">
         <div class="card">
-          <h3 style="margin-top:0;">Package အသစ်ထည့်ရန်</h3>
+          <h3 style="margin-top:0;">Package အသစ်ထည့်ရန် (MLBB / PUBG Live)</h3>
           <input id="pkgGame" placeholder="Game (ဥပမာ Mobile Legends, PUBG Mobile)" />
           <input id="pkgName" placeholder="Package name" />
           <input id="pkgPrice" type="number" placeholder="Price MMK" />
@@ -282,14 +274,108 @@
     const ADMIN_PIN = "1234";
 
     const GAMES = [
-      { id: "mlbb", name: "Mobile Legends", tag: "ML", sold: "100K+ Sold" },
-      { id: "pubg", name: "PUBG Mobile", tag: "UC", sold: "100K+ Sold" },
-      { id: "hok", name: "Honor of Kings", tag: "HOK", sold: "10K+ Sold" },
-      { id: "mcgg", name: "Magic Chess Go Go", tag: "MC", sold: "10K+ Sold" },
+      { id: "mlbb_pubg", name: "MLBB & PUBG (Live)", tag: "ML/UC", sold: "Live DB" },
+      { id: "hok", name: "Honor of Kings (HOK)", tag: "HOK", sold: "10K+ Sold" },
+      { id: "mcgg", name: "Magic Chess: Go Go", tag: "MC", sold: "10K+ Sold" },
       { id: "ff", name: "Free Fire Global", tag: "FF", sold: "100K+ Sold" },
-      { id: "coc", name: "Clash Of Clans", tag: "COC", sold: "10K+ Sold" },
       { id: "roblox", name: "Roblox", tag: "RBX", sold: "10K+ Sold" },
-      { id: "apps", name: "Apps & Subscriptions", tag: "PRO", sold: "10K+ Sold" }
+      { id: "coc", name: "Clash of Clans", tag: "COC", sold: "10K+ Sold" },
+      { id: "tg", name: "Telegram", tag: "TG", sold: "Premium & Stars" },
+      { id: "apps", name: "Apps & Subscriptions", tag: "PRO", sold: "CapCut Pro" }
+    ];
+
+    const STATIC_PACKAGES = [
+      // Honor of Kings (HOK)
+      { id: "hok-wp", game: "Honor of Kings (HOK)", name: "HOK Weekly Pass", price_mmk: 6500, cat: "Pass" },
+      { id: "hok-wcp", game: "Honor of Kings (HOK)", name: "HOK Weekly Card Plus", price_mmk: 17600, cat: "Pass" },
+      { id: "hok-80", game: "Honor of Kings (HOK)", name: "HOK 80 Tokens", price_mmk: 5800, cat: "Diamond" },
+      { id: "hok-240", game: "Honor of Kings (HOK)", name: "HOK 240 Tokens", price_mmk: 15300, cat: "Diamond" },
+      { id: "hok-400", game: "Honor of Kings (HOK)", name: "HOK 400 Tokens", price_mmk: 25000, cat: "Diamond" },
+      { id: "hok-560", game: "Honor of Kings (HOK)", name: "HOK 560 Tokens", price_mmk: 35200, cat: "Diamond" },
+      { id: "hok-830", game: "Honor of Kings (HOK)", name: "HOK 830 Tokens", price_mmk: 49200, cat: "Diamond" },
+      { id: "hok-1245", game: "Honor of Kings (HOK)", name: "HOK 1245 Tokens", price_mmk: 74000, cat: "Diamond" },
+      { id: "hok-2508", game: "Honor of Kings (HOK)", name: "HOK 2508 Tokens", price_mmk: 147100, cat: "Diamond" },
+      { id: "hok-4180", game: "Honor of Kings (HOK)", name: "HOK 4180 Tokens", price_mmk: 242600, cat: "Diamond" },
+      { id: "hok-8360", game: "Honor of Kings (HOK)", name: "HOK 8360 Tokens", price_mmk: 489500, cat: "Diamond" },
+
+      // Magic Chess: Go Go
+      { id: "mc-86", game: "Magic Chess: Go Go", name: "86 Diamonds", price_mmk: 7000, cat: "Diamond" },
+      { id: "mc-172", game: "Magic Chess: Go Go", name: "172 Diamonds", price_mmk: 13000, cat: "Diamond" },
+      { id: "mc-257", game: "Magic Chess: Go Go", name: "257 Diamonds", price_mmk: 18900, cat: "Diamond" },
+      { id: "mc-344", game: "Magic Chess: Go Go", name: "344 Diamonds", price_mmk: 24900, cat: "Diamond" },
+      { id: "mc-516", game: "Magic Chess: Go Go", name: "516 Diamonds", price_mmk: 36900, cat: "Diamond" },
+      { id: "mc-706", game: "Magic Chess: Go Go", name: "706 Diamonds", price_mmk: 48900, cat: "Diamond" },
+      { id: "mc-1346", game: "Magic Chess: Go Go", name: "1346 Diamonds", price_mmk: 90700, cat: "Diamond" },
+      { id: "mc-1825", game: "Magic Chess: Go Go", name: "1825 Diamonds", price_mmk: 120600, cat: "Diamond" },
+      { id: "mc-2195", game: "Magic Chess: Go Go", name: "2195 Diamonds", price_mmk: 144600, cat: "Diamond" },
+      { id: "mc-3688", game: "Magic Chess: Go Go", name: "3688 Diamonds", price_mmk: 240300, cat: "Diamond" },
+      { id: "mc-wp", game: "Magic Chess: Go Go", name: "wp (Weekly Pass)", price_mmk: 10400, cat: "Pass" },
+      { id: "mc-d50", game: "Magic Chess: Go Go", name: "Double 50", price_mmk: 4800, cat: "Double" },
+      { id: "mc-d150", game: "Magic Chess: Go Go", name: "Double 150", price_mmk: 12500, cat: "Double" },
+      { id: "mc-d250", game: "Magic Chess: Go Go", name: "Double 250", price_mmk: 20100, cat: "Double" },
+      { id: "mc-d500", game: "Magic Chess: Go Go", name: "Double 500", price_mmk: 39300, cat: "Double" },
+
+      // Free Fire Global
+      { id: "ff-wl", game: "Free Fire Global", name: "Weekly Lite", price_mmk: 3600, cat: "Pass" },
+      { id: "ff-wm", game: "Free Fire Global", name: "Weekly Membership", price_mmk: 10600, cat: "Pass" },
+      { id: "ff-mm", game: "Free Fire Global", name: "Monthly Membership", price_mmk: 48400, cat: "Pass" },
+      { id: "ff-100", game: "Free Fire Global", name: "100 + 10", price_mmk: 5800, cat: "Double" },
+      { id: "ff-310", game: "Free Fire Global", name: "310 + 31", price_mmk: 18400, cat: "Double" },
+      { id: "ff-341", game: "Free Fire Global", name: "341 Diamonds", price_mmk: 15500, cat: "Diamond" },
+      { id: "ff-530", game: "Free Fire Global", name: "530 + 53", price_mmk: 30500, cat: "Double" },
+      { id: "ff-572", game: "Free Fire Global", name: "572 Diamonds", price_mmk: 24900, cat: "Diamond" },
+      { id: "ff-1080", game: "Free Fire Global", name: "1080 + 108", price_mmk: 60400, cat: "Double" },
+      { id: "ff-1166", game: "Free Fire Global", name: "1166 Diamonds", price_mmk: 49500, cat: "Diamond" },
+      { id: "ff-2200", game: "Free Fire Global", name: "2200 + 210", price_mmk: 118600, cat: "Double" },
+      { id: "ff-2398", game: "Free Fire Global", name: "2398 Diamonds", price_mmk: 97000, cat: "Diamond" },
+      { id: "ff-6160", game: "Free Fire Global", name: "6160 Diamonds", price_mmk: 236600, cat: "Diamond" },
+      { id: "ff-evo3", game: "Free Fire Global", name: "Evo Access 3D", price_mmk: 3700, cat: "Pass" },
+      { id: "ff-evo7", game: "Free Fire Global", name: "Evo Access 7D", price_mmk: 5500, cat: "Pass" },
+      { id: "ff-evo30", game: "Free Fire Global", name: "Evo Access 30D", price_mmk: 13500, cat: "Pass" },
+      { id: "ff-lv6", game: "Free Fire Global", name: "Level Up Package (Level 6)", price_mmk: 2900, cat: "Other" },
+      { id: "ff-lv10", game: "Free Fire Global", name: "Level Up Package (Level 10)", price_mmk: 4200, cat: "Other" },
+      { id: "ff-lv15", game: "Free Fire Global", name: "Level Up Package (Level 15)", price_mmk: 4200, cat: "Other" },
+      { id: "ff-lv20", game: "Free Fire Global", name: "Level Up Package (Level 20)", price_mmk: 4300, cat: "Other" },
+      { id: "ff-lv25", game: "Free Fire Global", name: "Level Up Package (Level 25)", price_mmk: 4300, cat: "Other" },
+      { id: "ff-lv30", game: "Free Fire Global", name: "Level Up Package (Level 30)", price_mmk: 5700, cat: "Other" },
+      { id: "ff-new", game: "Free Fire Global", name: "Newbie Bundle", price_mmk: 2400, cat: "Other" },
+
+      // Roblox
+      { id: "rbx-40", game: "Roblox", name: "Robux 40", price_mmk: 4300, cat: "Diamond" },
+      { id: "rbx-80", game: "Roblox", name: "Robux 80", price_mmk: 7600, cat: "Diamond" },
+      { id: "rbx-240", game: "Roblox", name: "Robux 240", price_mmk: 20800, cat: "Diamond" },
+      { id: "rbx-400", game: "Roblox", name: "Robux 400", price_mmk: 33500, cat: "Diamond" },
+      { id: "rbx-800", game: "Roblox", name: "Robux 800", price_mmk: 66000, cat: "Diamond" },
+      { id: "rbx-1000", game: "Roblox", name: "Robux 1000", price_mmk: 82000, cat: "Diamond" },
+
+      // Clash of Clans
+      { id: "coc-80", game: "Clash of Clans", name: "80 Gems", price_mmk: 4500, cat: "Diamond" },
+      { id: "coc-160", game: "Clash of Clans", name: "160 Gems", price_mmk: 8000, cat: "Diamond" },
+      { id: "coc-240", game: "Clash of Clans", name: "240 Gems", price_mmk: 11500, cat: "Diamond" },
+      { id: "coc-500", game: "Clash of Clans", name: "500 Gems", price_mmk: 20000, cat: "Diamond" },
+      { id: "coc-1200", game: "Clash of Clans", name: "1200 Gems", price_mmk: 34000, cat: "Diamond" },
+      { id: "coc-2500", game: "Clash of Clans", name: "2500 Gems", price_mmk: 66000, cat: "Diamond" },
+      { id: "coc-6500", game: "Clash of Clans", name: "6500 Gems", price_mmk: 181000, cat: "Diamond" },
+      { id: "coc-gp05", game: "Clash of Clans", name: "Gold Pass 0.5$ or 1300mmk", price_mmk: 5000, cat: "Pass" },
+      { id: "coc-gp149", game: "Clash of Clans", name: "Gold Pass 1.49$ or 3700mmk", price_mmk: 11000, cat: "Pass" },
+      { id: "coc-gp299", game: "Clash of Clans", name: "Gold Pass 2.99$ or 7500mmk", price_mmk: 21000, cat: "Pass" },
+      { id: "coc-gp399", game: "Clash of Clans", name: "Gold Pass 3.99$ or 10000mmk", price_mmk: 27000, cat: "Pass" },
+      { id: "coc-gp499", game: "Clash of Clans", name: "Gold Pass 4.99$ or 13500mmk", price_mmk: 33000, cat: "Pass" },
+      { id: "coc-gp699", game: "Clash of Clans", name: "Gold Pass 6.99$ or 17500mmk", price_mmk: 46000, cat: "Pass" },
+
+      // Telegram
+      { id: "tg-p3", game: "Telegram", name: "Telegram Premium 3 Months", price_mmk: 75000, cat: "Pass" },
+      { id: "tg-p6", game: "Telegram", name: "Telegram Premium 6 Months", price_mmk: 100000, cat: "Pass" },
+      { id: "tg-p1y", game: "Telegram", name: "Telegram Premium 1 Year", price_mmk: 180500, cat: "Pass" },
+      { id: "tg-s50", game: "Telegram", name: "Telegram Star 50", price_mmk: 6700, cat: "Other" },
+      { id: "tg-s100", game: "Telegram", name: "Telegram Star 100", price_mmk: 11500, cat: "Other" },
+      { id: "tg-s150", game: "Telegram", name: "Telegram Star 150", price_mmk: 16500, cat: "Other" },
+      { id: "tg-s250", game: "Telegram", name: "Telegram Star 250", price_mmk: 26000, cat: "Other" },
+      { id: "tg-s500", game: "Telegram", name: "Telegram Star 500", price_mmk: 49000, cat: "Other" },
+      { id: "tg-s1000", game: "Telegram", name: "Telegram Star 1000", price_mmk: 97000, cat: "Other" },
+
+      // Apps & Subscriptions
+      { id: "app-capcut1m", game: "Apps & Subscriptions", name: "CapCut Pro 1 Month", price_mmk: 18000, cat: "Pass" }
     ];
 
     const cleanKey = SUPABASE_ANON_KEY.trim();
@@ -297,9 +383,8 @@
       ? createClient(SUPABASE_URL, cleanKey)
       : null;
 
-    let allPackages = [];
+    let livePackages = [];
     let selectedGame = null;
-    let selectedRegion = "ALL";
     let selectedCat = "ALL";
     let selectedPkg = null;
 
@@ -375,15 +460,6 @@
 
     document.getElementById("allPackagesBtn").onclick = () => openGameCatalog("All Packages");
 
-    document.querySelectorAll("#regionChips .chip").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll("#regionChips .chip").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        selectedRegion = btn.dataset.region;
-        renderPackages();
-      };
-    });
-
     document.querySelectorAll("#catChips .chip").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll("#catChips .chip").forEach(b => b.classList.remove("active"));
@@ -395,31 +471,34 @@
 
     document.getElementById("searchInput").oninput = renderPackages;
 
+    function getSourcePackages() {
+      if (selectedGame === "MLBB & PUBG (Live)") return livePackages;
+      if (selectedGame === "All Packages") return [...livePackages, ...STATIC_PACKAGES];
+      return STATIC_PACKAGES.filter(p => p.game === selectedGame);
+    }
+
     function renderPackages() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const filtered = allPackages.filter(p => {
+      const source = getSourcePackages();
+      const filtered = source.filter(p => {
         const name = (p.name ?? p.title ?? "").toLowerCase();
-        const game = (p.game ?? "").toLowerCase();
-        const matchGame = !selectedGame || selectedGame === "All Packages" || !p.game || game.includes(selectedGame.toLowerCase());
+        const cat = p.cat || (name.includes("pass") || name.includes("prime") || name.includes("membership") ? "Pass" : (name.includes("double") || name.includes("+") ? "Double" : "Other"));
         const matchQ = !q || name.includes(q);
-        const matchCat = selectedCat === "ALL"
-          || (selectedCat === "Pass" && (name.includes("pass") || name.includes("prime") || name.includes("bundle")))
-          || (selectedCat === "2x" && name.includes("2x"))
-          || (selectedCat === "Other" && !name.includes("pass") && !name.includes("2x"));
-        return matchGame && matchQ && matchCat;
+        const matchCat = selectedCat === "ALL" || cat === selectedCat;
+        return matchQ && matchCat;
       });
 
       const grid = document.getElementById("pkgGrid");
       if (!filtered.length) {
-        grid.innerHTML = `<div class="card muted" style="grid-column:1/-1;">Package မရှိသေးပါ။ Account → Admin ထဲမှာ ထည့်ကြည့်ပါ။</div>`;
+        grid.innerHTML = `<div class="card muted" style="grid-column:1/-1;">Package မတွေ့ပါ။</div>`;
         return;
       }
 
       grid.innerHTML = filtered.map((p, idx) => `
         <button class="pkg-card" data-idx="${idx}">
-          <span class="badge">Instant</span>
+          <span class="badge">${p.game ? (p.game.includes("Live") ? "Live" : "Top-Up") : "Live"}</span>
           <div class="pkg-name">${p.name ?? p.title ?? "Package"}</div>
-          <div class="pkg-price">${p.price_mmk ?? ""} MMK</div>
+          <div class="pkg-price">${Number(p.price_mmk ?? 0).toLocaleString()} Ks</div>
         </button>
       `).join("");
 
@@ -429,7 +508,7 @@
           card.classList.add("selected");
           selectedPkg = filtered[idx];
           document.getElementById("cartCount").textContent = "1";
-          document.getElementById("selectedPkgLabel").textContent = `${selectedPkg.name} — ${selectedPkg.price_mmk} MMK`;
+          document.getElementById("selectedPkgLabel").textContent = `${selectedPkg.name ?? selectedPkg.title} — ${Number(selectedPkg.price_mmk ?? 0).toLocaleString()} Ks`;
           document.getElementById("orderBox").classList.remove("hidden");
         };
       });
@@ -459,8 +538,8 @@
       if (up.error) return notify("Upload error: " + up.error.message, true);
 
       const { error } = await supabase.from("orders").insert({
-        package_id: selectedPkg.id,
-        package_name: selectedPkg.name,
+        package_id: typeof selectedPkg.id === "number" ? selectedPkg.id : null,
+        package_name: `${selectedPkg.game ? "[" + selectedPkg.game + "] " : ""}${selectedPkg.name ?? selectedPkg.title ?? ""}`,
         price_mmk: selectedPkg.price_mmk,
         player_id: playerId,
         receipt_path: path,
@@ -472,7 +551,7 @@
       document.getElementById("receiptFile").value = "";
       document.getElementById("cartCount").textContent = "0";
       document.getElementById("orderBox").classList.add("hidden");
-      notify("Order တင်ပြီးပါပြီ။");
+      notify("Order တင်ပြီးပါပြီ။ Admin မှ စစ်ဆေးပေးပါမည်။");
     };
 
     document.getElementById("lookupBtn").onclick = async () => {
@@ -485,7 +564,7 @@
         <div class="card row">
           <div>
             <strong>${o.package_name ?? ""}</strong>
-            <div class="muted">${o.price_mmk ?? ""} MMK · #${o.id}</div>
+            <div class="muted">${Number(o.price_mmk ?? 0).toLocaleString()} Ks · #${o.id}</div>
           </div>
           <span class="badge">${o.status ?? "pending"}</span>
         </div>
@@ -521,7 +600,7 @@
       document.getElementById("ordersList").innerHTML = (data || []).map(o => `
         <div class="card">
           <div class="row"><strong>#${o.id} · ${o.player_id}</strong><span class="badge">${o.status}</span></div>
-          <div class="muted">${o.package_name ?? ""} (${o.price_mmk ?? ""} MMK)</div>
+          <div class="muted">${o.package_name ?? ""} (${Number(o.price_mmk ?? 0).toLocaleString()} Ks)</div>
           <div class="muted" style="margin:6px 0;">${o.receipt_path ?? ""}</div>
           <div class="row">
             <button class="btn ok" onclick="window.__setOrder(${o.id}, 'approved')">Approve</button>
@@ -547,12 +626,11 @@
       });
       const rows = Object.entries(totals).sort((a, b) => b[1] - a[1]).slice(0, 10);
       document.getElementById("topUsersList").innerHTML = rows.length
-        ? rows.map(([pid, sum], i) => `<div class="row" style="padding:6px 0;"><span>#${i + 1} ${pid}</span><strong>${sum} MMK</strong></div>`).join("")
+        ? rows.map(([pid, sum], i) => `<div class="row" style="padding:6px 0;"><span>#${i + 1} ${pid}</span><strong>${sum.toLocaleString()} Ks</strong></div>`).join("")
         : "Approved order မရှိသေးပါ။";
     }
 
     document.getElementById("spinBtn").onclick = () => {
-      const prizes = ["Try Again", "50 MMK Voucher", "100 MMK Voucher", "Free Spin"];
       document.getElementById("spinResult").textContent = "ရလဒ်: " + prizes[Math.floor(Math.random() * prizes.length)];
     };
 
@@ -561,7 +639,7 @@
       if (!supabase) return notify("SUPABASE_ANON_KEY မထည့်ရသေးပါ။", true);
       const { data, error } = await supabase.from("packages").select("*").order("id", { ascending: true });
       if (error) return notify("Error: " + error.message, true);
-      allPackages = data || [];
+      livePackages = data || [];
       if (selectedGame) renderPackages();
     }
 
