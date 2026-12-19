@@ -13,6 +13,7 @@
       --muted: #94a3b8;
       --accent: #2563eb;
       --ok: #16a34a;
+      --err: #7f1d1d;
     }
     * { box-sizing: border-box; }
     body {
@@ -82,6 +83,7 @@
       margin-bottom: 12px;
       font-size: 14px;
     }
+    .msg.err { background: var(--err); }
   </style>
 </head>
 <body>
@@ -142,8 +144,6 @@
     const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
     const ADMIN_PIN = "1234";
 
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
     const shopView = document.getElementById("shopView");
     const adminView = document.getElementById("adminView");
     const packagesList = document.getElementById("packagesList");
@@ -154,10 +154,15 @@
 
     let selectedPkg = null;
 
-    function notify(text) {
+    function notify(text, isError = false) {
       statusMsg.textContent = text;
+      statusMsg.classList.toggle("err", isError);
       statusMsg.classList.remove("hidden");
     }
+
+    const cleanKey = SUPABASE_ANON_KEY.trim();
+    const hasValidKey = cleanKey.length > 20 && !cleanKey.includes("YOUR_SUPABASE_ANON_KEY");
+    const supabase = hasValidKey ? createClient(SUPABASE_URL, cleanKey) : null;
 
     function showTab(tab) {
       shopView.classList.toggle("hidden", tab !== "shop");
@@ -169,9 +174,15 @@
     document.getElementById("tabAdmin").onclick = () => showTab("admin");
 
     async function loadPackages() {
+      if (!supabase) {
+        notify("SUPABASE_ANON_KEY မထည့်ရသေးပါ။ index.html ထဲမှာ ကိုယ့် anon key ထည့်ပြီး commit လုပ်ပါ။", true);
+        packagesList.innerHTML = `<div class="card muted">Supabase key မထည့်ရသေးပါ။</div>`;
+        return;
+      }
       packagesList.innerHTML = `<div class="card muted">Packages ခေါ်နေသည်...</div>`;
       const { data, error } = await supabase.from("packages").select("*").order("id", { ascending: true });
       if (error) {
+        notify("Error: " + error.message, true);
         packagesList.innerHTML = `<div class="card">Error: ${error.message}</div>`;
         return;
       }
@@ -179,20 +190,20 @@
         packagesList.innerHTML = `<div class="card muted">Package မရှိသေးပါ။ Admin ထဲမှာ ထည့်ကြည့်ပါ။</div>`;
         return;
       }
-      packagesList.innerHTML = data.map(p => `
+      packagesList.innerHTML = data.map((p, idx) => `
         <div class="card row">
           <div>
             <div><strong>${p.name ?? p.title ?? "Package"}</strong></div>
             <div class="muted">${p.price_mmk ?? ""} MMK</div>
           </div>
-          <button data-pkg='${JSON.stringify(p).replace(/'/g, "&apos;")}' class="select-pkg">ဝယ်မည်</button>
+          <button data-idx="${idx}" class="select-pkg">ဝယ်မည်</button>
         </div>
       `).join("");
 
       document.querySelectorAll(".select-pkg").forEach(btn => {
         btn.onclick = () => {
-          selectedPkg = JSON.parse(btn.getAttribute("data-pkg"));
-          selectedPkgInfo.textContent = `${selectedPkg.name ?? "Package"} — ${selectedPkg.price_mmk ?? ""} MMK`;
+          selectedPkg = data[Number(btn.getAttribute("data-idx"))];
+          selectedPkgInfo.textContent = `${selectedPkg.name ?? selectedPkg.title ?? "Package"} — ${selectedPkg.price_mmk ?? ""} MMK`;
           orderBox.classList.remove("hidden");
         };
       });
@@ -204,29 +215,30 @@
     };
 
     document.getElementById("submitOrderBtn").onclick = async () => {
+      if (!supabase) return notify("SUPABASE_ANON_KEY ထည့်ပြီးမှ Order တင်နိုင်ပါမည်။", true);
       const playerId = document.getElementById("playerId").value.trim();
       const file = document.getElementById("receiptFile").files[0];
       if (!selectedPkg || !playerId || !file) {
-        notify("Player ID နဲ့ receipt ပုံကို ပြည့်စုံအောင် ရွေးပါ။");
+        notify("Player ID နဲ့ receipt ပုံကို ပြည့်စုံအောင် ရွေးပါ။", true);
         return;
       }
       notify("Receipt တင်နေသည်...");
       const path = `${Date.now()}_${file.name.replace(/\s+/g, "_")}`;
       const up = await supabase.storage.from("receipts").upload(path, file);
       if (up.error) {
-        notify("Upload error: " + up.error.message);
+        notify("Upload error: " + up.error.message, true);
         return;
       }
       const { error } = await supabase.from("orders").insert({
         package_id: selectedPkg.id,
-        package_name: selectedPkg.name ?? null,
+        package_name: selectedPkg.name ?? selectedPkg.title ?? null,
         price_mmk: selectedPkg.price_mmk ?? null,
         player_id: playerId,
         receipt_path: path,
         status: "pending"
       });
       if (error) {
-        notify("Order error: " + error.message);
+        notify("Order error: " + error.message, true);
         return;
       }
       document.getElementById("playerId").value = "";
@@ -235,10 +247,10 @@
       notify("Order တင်ပြီးပါပြီ။ Admin မှ စစ်ဆေးပေးပါမည်။");
     };
 
-    document.getElementById("unlockBtn").onclick = async () => {
+    document.getElementById("unlockBtn").onclick = () => {
       const pin = document.getElementById("pinInput").value.trim();
       if (pin !== ADMIN_PIN) {
-        notify("PIN မှားနေပါသည်။");
+        notify("PIN မှားနေပါသည်။", true);
         return;
       }
       document.getElementById("adminLock").classList.add("hidden");
@@ -247,15 +259,16 @@
     };
 
     document.getElementById("addPkgBtn").onclick = async () => {
+      if (!supabase) return notify("SUPABASE_ANON_KEY ထည့်ပြီးမှ ထည့်နိုင်ပါမည်။", true);
       const name = document.getElementById("pkgName").value.trim();
       const price = Number(document.getElementById("pkgPrice").value);
       if (!name || !price) {
-        notify("Package name နဲ့ price ထည့်ပါ။");
+        notify("Package name နဲ့ price ထည့်ပါ။", true);
         return;
       }
       const { error } = await supabase.from("packages").insert({ name, price_mmk: price });
       if (error) {
-        notify("Add error: " + error.message);
+        notify("Add error: " + error.message, true);
         return;
       }
       document.getElementById("pkgName").value = "";
@@ -265,9 +278,14 @@
     };
 
     async function loadOrders() {
+      if (!supabase) {
+        ordersList.innerHTML = `<div class="card muted">Supabase key မထည့်ရသေးပါ။</div>`;
+        return;
+      }
       ordersList.innerHTML = `<div class="card muted">Orders ခေါ်နေသည်...</div>`;
       const { data, error } = await supabase.from("orders").select("*").order("id", { ascending: false });
       if (error) {
+        notify("Error: " + error.message, true);
         ordersList.innerHTML = `<div class="card">Error: ${error.message}</div>`;
         return;
       }
@@ -288,8 +306,9 @@
     }
 
     window.__setStatus = async (id, status) => {
+      if (!supabase) return notify("SUPABASE_ANON_KEY ထည့်ပါ။", true);
       const { error } = await supabase.from("orders").update({ status }).eq("id", id);
-      if (error) return notify("Update error: " + error.message);
+      if (error) return notify("Update error: " + error.message, true);
       notify(`Order #${id} → ${status}`);
       loadOrders();
     };
