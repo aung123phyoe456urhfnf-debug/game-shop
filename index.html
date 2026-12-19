@@ -202,7 +202,7 @@
         <div id="orderBox" class="card hidden" style="margin-top:12px;">
           <h3 style="margin:0 0 6px;">Order တင်ရန်</h3>
           <div id="selectedPkgLabel" class="muted" style="margin-bottom:8px;"></div>
-          <input id="playerId" placeholder="Player ID / UID / Zone" />
+          <input id="playerId" placeholder="Player ID / UID / Username / Zone" />
           <input id="receiptFile" type="file" accept="image/*" />
           <div class="row">
             <button class="btn ok" id="submitOrderBtn" style="flex:1;">Order ပို့မည်</button>
@@ -289,12 +289,136 @@
       { id: "apps", name: "Apps & Subscriptions", tag: "PRO", sold: "10K+ Sold" }
     ];
 
+    const DEFAULT_PACKAGES = [
+      // PUBG Mobile
+      { id: "pubg-1", game: "PUBG Mobile", name: "First Purchase Pack", price_mmk: 6700 },
+      { id: "pubg-2", game: "PUBG Mobile", name: "Upgradable Materials Pack", price_mmk: 18200 },
+      { id: "pubg-3", game: "PUBG Mobile", name: "Mythic Emblem Pack", price_mmk: 26600 },
+      { id: "pubg-4", game: "PUBG Mobile", name: "Weekly Mythic Emblem Value Pack", price_mmk: 16100 },
+      { id: "pubg-5", game: "PUBG Mobile", name: "Prime (1 Month)", price_mmk: 6600 },
+      { id: "pubg-6", game: "PUBG Mobile", name: "Prime Plus (1 Month)", price_mmk: 52800 },
+      { id: "pubg-7", game: "PUBG Mobile", name: "UC 60", price_mmk: 5600 },
+      { id: "pubg-8", game: "PUBG Mobile", name: "UC 325", price_mmk: 25800 },
+      { id: "pubg-9", game: "PUBG Mobile", name: "UC 660", price_mmk: 51000 },
+      { id: "pubg-10", game: "PUBG Mobile", name: "UC 1800", price_mmk: 127900 },
+      { id: "pubg-11", game: "PUBG Mobile", name: "UC 3850", price_mmk: 255400 },
+      { id: "pubg-12", game: "PUBG Mobile", name: "UC 8100", price_mmk: 514000 },
+
+      // Mobile Legends
+      { id: "ml-1", game: "Mobile Legends", name: "Weekly Pass", price_mmk: 8500 },
+      { id: "ml-2", game: "Mobile Legends", name: "50+50 (2x)", price_mmk: 4900 },
+      { id: "ml-3", game: "Mobile Legends", name: "150+150 (2x)", price_mmk: 13500 },
+      { id: "ml-4", game: "Mobile Legends", name: "250+250 (2x)", price_mmk: 21500 },
+      { id: "ml-5", game: "Mobile Legends", name: "500+500 (2x)", price_mmk: 43300 },
+      { id: "ml-6", game: "Mobile Legends", name: "Dia 86", price_mmk: 7200 },
+      { id: "ml-7", game: "Mobile Legends", name: "Dia 172", price_mmk: 13800 },
+      { id: "ml-8", game: "Mobile Legends", name: "Dia 257", price_mmk: 20000 },
+      { id: "ml-9", game: "Mobile Legends", name: "Dia 343", price_mmk: 27900 },
+      { id: "ml-10", game: "Mobile Legends", name: "Dia 429", price_mmk: 34500 },
+      { id: "ml-11", game: "Mobile Legends", name: "Dia 514", price_mmk: 41800 },
+      { id: "ml-12", game: "Mobile Legends", name: "Dia 600", price_mmk: 48800 },
+      { id: "ml-13", game: "Mobile Legends", name: "Dia 706", price_mmk: 52500 },
+      { id: "ml-14", game: "Mobile Legends", name: "Dia 878", price_mmk: 67900 },
+
+      // Honor of Kings
+      { id: "hok-1", game: "Honor of Kings", name: "HOK Weekly Pass", price_mmk: 6500 },
+      { id: "hok-2", game: "Honor of Kings", name: "HOK Weekly Card Plus", price_mmk: 17600 },
+      { id: "hok-3", game: "Honor of Kings", name: "HOK 80 Tokens", price_mmk: 5800 },
+      { id: "hok-4", game: "Honor of Kings", name: "HOK 240 Tokens", price_mmk: 15300 },
+      { id: "hok-5", game: "Honor of Kings", name: "HOK 400 Tokens", price_mmk: 25000 },
+      { id: "hok-6", game: "Honor of Kings", name: "HOK 560 Tokens", price_mmk: 35200 },
+      { id: "hok-7", game: "Honor of Kings", name: "HOK 830 Tokens", price_mmk: 49200 },
+      { id: "hok-8", game: "Honor of Kings", name: "HOK 1245 Tokens", price_mmk: 74000 },
+      { id: "hok-9", game: "Honor of Kings", name: "HOK 2508 Tokens", price_mmk: 147100 },
+      { id: "hok-10", game: "Honor of Kings", name: "HOK 4180 Tokens", price_mmk: 242600 },
+      { id: "hok-11", game: "Honor of Kings", name: "HOK 8360 Tokens", price_mmk: 489500 },
+
+      // Magic Chess Go Go
+      { id: "mcgg-1", game: "Magic Chess Go Go", name: "86 Diamonds", price_mmk: 7000 },
+      { id: "mcgg-2", game: "Magic Chess Go Go", name: "172 Diamonds", price_mmk: 13000 },
+      { id: "mcgg-3", game: "Magic Chess Go Go", name: "257 Diamonds", price_mmk: 18900 },
+      { id: "mcgg-4", game: "Magic Chess Go Go", name: "344 Diamonds", price_mmk: 24900 },
+      { id: "mcgg-5", game: "Magic Chess Go Go", name: "516 Diamonds", price_mmk: 36900 },
+      { id: "mcgg-6", game: "Magic Chess Go Go", name: "706 Diamonds", price_mmk: 48900 },
+      { id: "mcgg-7", game: "Magic Chess Go Go", name: "1346 Diamonds", price_mmk: 90700 },
+      { id: "mcgg-8", game: "Magic Chess Go Go", name: "1825 Diamonds", price_mmk: 120600 },
+      { id: "mcgg-9", game: "Magic Chess Go Go", name: "2195 Diamonds", price_mmk: 144600 },
+      { id: "mcgg-10", game: "Magic Chess Go Go", name: "3688 Diamonds", price_mmk: 240300 },
+      { id: "mcgg-11", game: "Magic Chess Go Go", name: "WP (Weekly Pass)", price_mmk: 10400 },
+      { id: "mcgg-12", game: "Magic Chess Go Go", name: "50 (Double)", price_mmk: 4800 },
+      { id: "mcgg-13", game: "Magic Chess Go Go", name: "150 (Double)", price_mmk: 12500 },
+      { id: "mcgg-14", game: "Magic Chess Go Go", name: "250 (Double)", price_mmk: 20100 },
+      { id: "mcgg-15", game: "Magic Chess Go Go", name: "500 (Double)", price_mmk: 39300 },
+
+      // Free Fire Global
+      { id: "ff-1", game: "Free Fire Global", name: "Weekly Lite", price_mmk: 3600 },
+      { id: "ff-2", game: "Free Fire Global", name: "Weekly Membership", price_mmk: 10600 },
+      { id: "ff-3", game: "Free Fire Global", name: "Monthly Membership", price_mmk: 48400 },
+      { id: "ff-4", game: "Free Fire Global", name: "100 + 10", price_mmk: 5800 },
+      { id: "ff-5", game: "Free Fire Global", name: "310 + 31", price_mmk: 18400 },
+      { id: "ff-6", game: "Free Fire Global", name: "341", price_mmk: 15500 },
+      { id: "ff-7", game: "Free Fire Global", name: "530 + 53", price_mmk: 30500 },
+      { id: "ff-8", game: "Free Fire Global", name: "572", price_mmk: 24900 },
+      { id: "ff-9", game: "Free Fire Global", name: "1080 + 108", price_mmk: 60400 },
+      { id: "ff-10", game: "Free Fire Global", name: "1166", price_mmk: 49500 },
+      { id: "ff-11", game: "Free Fire Global", name: "2200 + 210", price_mmk: 118600 },
+      { id: "ff-12", game: "Free Fire Global", name: "2398", price_mmk: 97000 },
+      { id: "ff-13", game: "Free Fire Global", name: "6160", price_mmk: 236600 },
+      { id: "ff-14", game: "Free Fire Global", name: "Evo Access 3D", price_mmk: 3700 },
+      { id: "ff-15", game: "Free Fire Global", name: "Evo Access 7D", price_mmk: 5500 },
+      { id: "ff-16", game: "Free Fire Global", name: "Evo Access 30D", price_mmk: 13500 },
+      { id: "ff-17", game: "Free Fire Global", name: "Level Up Package (Level 6)", price_mmk: 2900 },
+      { id: "ff-18", game: "Free Fire Global", name: "Level Up Package (Level 10)", price_mmk: 4200 },
+      { id: "ff-19", game: "Free Fire Global", name: "Level Up Package (Level 15)", price_mmk: 4200 },
+      { id: "ff-20", game: "Free Fire Global", name: "Level Up Package (Level 20)", price_mmk: 4300 },
+      { id: "ff-21", game: "Free Fire Global", name: "Level Up Package (Level 25)", price_mmk: 4300 },
+      { id: "ff-22", game: "Free Fire Global", name: "Level Up Package (Level 30)", price_mmk: 5700 },
+      { id: "ff-23", game: "Free Fire Global", name: "Newbie Bundle", price_mmk: 2400 },
+
+      // Roblox
+      { id: "rbx-1", game: "Roblox", name: "Robux 40", price_mmk: 4300 },
+      { id: "rbx-2", game: "Roblox", name: "Robux 80", price_mmk: 7600 },
+      { id: "rbx-3", game: "Roblox", name: "Robux 240", price_mmk: 20800 },
+      { id: "rbx-4", game: "Roblox", name: "Robux 400", price_mmk: 33500 },
+      { id: "rbx-5", game: "Roblox", name: "Robux 800", price_mmk: 66000 },
+      { id: "rbx-6", game: "Roblox", name: "Robux 1000", price_mmk: 82000 },
+
+      // Clash Of Clans
+      { id: "coc-1", game: "Clash Of Clans", name: "80 Gems", price_mmk: 4500 },
+      { id: "coc-2", game: "Clash Of Clans", name: "160 Gems", price_mmk: 8000 },
+      { id: "coc-3", game: "Clash Of Clans", name: "240 Gems", price_mmk: 11500 },
+      { id: "coc-4", game: "Clash Of Clans", name: "500 Gems", price_mmk: 20000 },
+      { id: "coc-5", game: "Clash Of Clans", name: "1200 Gems", price_mmk: 34000 },
+      { id: "coc-6", game: "Clash Of Clans", name: "2500 Gems", price_mmk: 66000 },
+      { id: "coc-7", game: "Clash Of Clans", name: "6500 Gems", price_mmk: 181000 },
+      { id: "coc-8", game: "Clash Of Clans", name: "Gold Pass (0.5$ / 1300 MMK)", price_mmk: 5000 },
+      { id: "coc-9", game: "Clash Of Clans", name: "Gold Pass (1.49$ / 3700 MMK)", price_mmk: 11000 },
+      { id: "coc-10", game: "Clash Of Clans", name: "Gold Pass (2.99$ / 7500 MMK)", price_mmk: 21000 },
+      { id: "coc-11", game: "Clash Of Clans", name: "Gold Pass (3.99$ / 10000 MMK)", price_mmk: 27000 },
+      { id: "coc-12", game: "Clash Of Clans", name: "Gold Pass (4.99$ / 13500 MMK)", price_mmk: 33000 },
+      { id: "coc-13", game: "Clash Of Clans", name: "Gold Pass (6.99$ / 17500 MMK)", price_mmk: 46000 },
+
+      // Telegram
+      { id: "tg-1", game: "Telegram", name: "Premium 3 Months", price_mmk: 75000 },
+      { id: "tg-2", game: "Telegram", name: "Premium 6 Months", price_mmk: 100000 },
+      { id: "tg-3", game: "Telegram", name: "Premium 1 Year", price_mmk: 180500 },
+      { id: "tg-4", game: "Telegram", name: "Star 50", price_mmk: 6700 },
+      { id: "tg-5", game: "Telegram", name: "Star 100", price_mmk: 11500 },
+      { id: "tg-6", game: "Telegram", name: "Star 150", price_mmk: 16500 },
+      { id: "tg-7", game: "Telegram", name: "Star 250", price_mmk: 26000 },
+      { id: "tg-8", game: "Telegram", name: "Star 500", price_mmk: 49000 },
+      { id: "tg-9", game: "Telegram", name: "Star 1000", price_mmk: 97000 },
+
+      // CapCut
+      { id: "cc-1", game: "CapCut", name: "Pro 1 Month", price_mmk: 18000 }
+    ];
+
     const cleanKey = SUPABASE_ANON_KEY.trim();
     const supabase = (cleanKey.length > 20 && !cleanKey.includes("YOUR_SUPABASE_ANON_KEY"))
       ? createClient(SUPABASE_URL, cleanKey)
       : null;
 
-    let allPackages = [];
+    let allPackages = [...DEFAULT_PACKAGES];
     let selectedGame = null;
     let selectedRegion = "ALL";
     let selectedCat = "ALL";
@@ -424,14 +548,14 @@
         const matchQ = !q || name.includes(q);
         const matchCat = selectedCat === "ALL"
           || (selectedCat === "Pass" && (name.includes("pass") || name.includes("prime") || name.includes("bundle") || name.includes("premium") || name.includes("pro")))
-          || (selectedCat === "2x" && name.includes("2x"))
-          || (selectedCat === "Other" && !name.includes("pass") && !name.includes("2x"));
+          || (selectedCat === "2x" && (name.includes("2x") || name.includes("double")))
+          || (selectedCat === "Other" && !name.includes("pass") && !name.includes("2x") && !name.includes("double"));
         return matchGame && matchQ && matchCat;
       });
 
       const grid = document.getElementById("pkgGrid");
       if (!filtered.length) {
-        grid.innerHTML = `<div class="card muted" style="grid-column:1/-1;">ဒီ category အတွက် package မရှိသေးပါ။ Account → Admin ထဲမှာ ထည့်ကြည့်ပါ။</div>`;
+        grid.innerHTML = `<div class="card muted" style="grid-column:1/-1;">ဒီ category အတွက် package မရှိသေးပါ။</div>`;
         return;
       }
 
@@ -449,7 +573,7 @@
           card.classList.add("selected");
           selectedPkg = filtered[idx];
           document.getElementById("cartCount").textContent = "1";
-          document.getElementById("selectedPkgLabel").textContent = `${selectedPkg.name} — ${selectedPkg.price_mmk} MMK`;
+          document.getElementById("selectedPkgLabel").textContent = `${selectedPkg.game ? selectedPkg.game + " · " : ""}${selectedPkg.name} — ${selectedPkg.price_mmk} MMK`;
           document.getElementById("orderBox").classList.remove("hidden");
         };
       });
@@ -478,9 +602,10 @@
       const up = await supabase.storage.from("receipts").upload(path, file);
       if (up.error) return notify("Upload error: " + up.error.message, true);
 
+      const pkgId = typeof selectedPkg.id === "number" ? selectedPkg.id : null;
       const { error } = await supabase.from("orders").insert({
-        package_id: selectedPkg.id,
-        package_name: selectedPkg.name,
+        package_id: pkgId,
+        package_name: selectedPkg.game ? `${selectedPkg.game} - ${selectedPkg.name}` : selectedPkg.name,
         price_mmk: selectedPkg.price_mmk,
         player_id: playerId,
         receipt_path: path,
@@ -580,8 +705,14 @@
       renderGames();
       if (!supabase) return notify("SUPABASE_ANON_KEY မထည့်ရသေးပါ။", true);
       const { data, error } = await supabase.from("packages").select("*").order("id", { ascending: true });
-      if (error) return notify("Error: " + error.message, true);
-      allPackages = data || [];
+      if (error) {
+        allPackages = [...DEFAULT_PACKAGES];
+        notify("Live DB error — local price list ပြနေသည်: " + error.message, true);
+      } else if (data && data.length) {
+        allPackages = data;
+      } else {
+        allPackages = [...DEFAULT_PACKAGES];
+      }
       if (selectedGame) renderPackages();
     }
 
