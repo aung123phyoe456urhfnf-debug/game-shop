@@ -150,7 +150,6 @@
     </section>
   </main>
 
-  <!-- Top-Up Modal -->
   <div id="topupModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -178,7 +177,6 @@
     </div>
   </div>
 
-  <!-- Admin PIN Modal -->
   <div id="adminModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal">
       <h3 style="margin:0 0 8px;">Admin PIN</h3>
@@ -207,42 +205,50 @@
       { id: 9, game: 'Telegram', name: 'Premium 1 Month', price_mmk: 18500 }
     ];
 
-    const state = { packages: [], orders: [], isAdmin: false };
+    const state = { packages: FALLBACK_PACKAGES.slice(), orders: [], isAdmin: false };
+    const $ = (id) => document.getElementById(id);
 
     const el = {
-      banner: document.getElementById('dbErrorBanner'),
-      shopSection: document.getElementById('shopSection'),
-      historySection: document.getElementById('historySection'),
-      adminSection: document.getElementById('adminSection'),
-      modeTopup: document.getElementById('modeTopup'),
-      modeHistory: document.getElementById('modeHistory'),
-      gamesGrid: document.getElementById('gamesGrid'),
-      packagesPanel: document.getElementById('packagesPanel'),
-      selectedGameTitle: document.getElementById('selectedGameTitle'),
-      packagesList: document.getElementById('packagesList'),
-      ordersBtn: document.getElementById('ordersBtn'),
-      orderCount: document.getElementById('orderCount'),
-      ordersList: document.getElementById('ordersList'),
-      adminBtn: document.getElementById('adminBtn'),
-      adminModal: document.getElementById('adminModal'),
-      adminPinInput: document.getElementById('adminPinInput'),
-      verifyAdminPinBtn: document.getElementById('verifyAdminPinBtn'),
-      closeAdminModal: document.getElementById('closeAdminModal'),
-      adminOrdersList: document.getElementById('adminOrdersList'),
-      topupModal: document.getElementById('topupModal'),
-      closeTopupModal: document.getElementById('closeTopupModal'),
-      cancelTopupBtn: document.getElementById('cancelTopupBtn'),
-      topupForm: document.getElementById('topupForm'),
-      gameSelect: document.getElementById('gameSelect'),
-      packageSelect: document.getElementById('packageSelect'),
-      playerIdInput: document.getElementById('playerIdInput'),
-      receiptInput: document.getElementById('receiptInput')
+      banner: $('dbErrorBanner'),
+      shopSection: $('shopSection'),
+      historySection: $('historySection'),
+      adminSection: $('adminSection'),
+      modeTopup: $('modeTopup'),
+      modeHistory: $('modeHistory'),
+      gamesGrid: $('gamesGrid'),
+      packagesPanel: $('packagesPanel'),
+      selectedGameTitle: $('selectedGameTitle'),
+      packagesList: $('packagesList'),
+      ordersBtn: $('ordersBtn'),
+      orderCount: $('orderCount'),
+      ordersList: $('ordersList'),
+      adminBtn: $('adminBtn'),
+      adminModal: $('adminModal'),
+      adminPinInput: $('adminPinInput'),
+      verifyAdminPinBtn: $('verifyAdminPinBtn'),
+      closeAdminModal: $('closeAdminModal'),
+      adminOrdersList: $('adminOrdersList'),
+      topupModal: $('topupModal'),
+      closeTopupModal: $('closeTopupModal'),
+      cancelTopupBtn: $('cancelTopupBtn'),
+      topupForm: $('topupForm'),
+      gameSelect: $('gameSelect'),
+      packageSelect: $('packageSelect'),
+      playerIdInput: $('playerIdInput'),
+      receiptInput: $('receiptInput')
     };
 
-    const showBanner = (msg) => {
+    function on(node, event, handler) {
+      if (node && typeof node.addEventListener === 'function') {
+        node.addEventListener(event, handler);
+      }
+    }
+
+    function showBanner(msg) {
+      if (!el.banner) return;
       el.banner.style.display = 'block';
       el.banner.textContent = msg;
-    };
+    }
 
     window.addEventListener('error', (e) => showBanner(`JS Error: ${e.message}`));
     window.addEventListener('unhandledrejection', (e) => {
@@ -253,22 +259,22 @@
     const getPkgPrice = (pkg) => Number(pkg?.price_mmk ?? pkg?.price ?? 0);
 
     function showSection(name) {
-      el.shopSection.classList.toggle('active', name === 'shop');
-      el.historySection.classList.toggle('active', name === 'history');
-      el.adminSection.classList.toggle('active', name === 'admin');
-      el.modeTopup.classList.toggle('active', name === 'shop');
-      el.modeHistory.classList.toggle('active', name === 'history');
+      el.shopSection?.classList.toggle('active', name === 'shop');
+      el.historySection?.classList.toggle('active', name === 'history');
+      el.adminSection?.classList.toggle('active', name === 'admin');
+      el.modeTopup?.classList.toggle('active', name === 'shop');
+      el.modeHistory?.classList.toggle('active', name === 'history');
     }
 
     function openTopupModal(preselectedGame = '') {
       populateGameSelect(preselectedGame);
-      el.topupModal.classList.add('open');
-      el.topupModal.setAttribute('aria-hidden', 'false');
+      el.topupModal?.classList.add('open');
+      el.topupModal?.setAttribute('aria-hidden', 'false');
     }
 
     function closeTopupModalFn() {
-      el.topupModal.classList.remove('open');
-      el.topupModal.setAttribute('aria-hidden', 'true');
+      el.topupModal?.classList.remove('open');
+      el.topupModal?.setAttribute('aria-hidden', 'true');
     }
 
     async function sbFetch(path, options = {}) {
@@ -287,6 +293,7 @@
     }
 
     function renderGames() {
+      if (!el.gamesGrid) return;
       const games = [...new Set(state.packages.map((p) => p.game).filter(Boolean))];
       el.gamesGrid.innerHTML = games.map((game) => {
         const count = state.packages.filter((p) => p.game === game).length;
@@ -300,13 +307,14 @@
       }).join('');
 
       el.gamesGrid.querySelectorAll('button[data-game]').forEach((btn) => {
-        btn.addEventListener('click', () => openGamePackages(btn.dataset.game));
+        on(btn, 'click', () => openGamePackages(btn.dataset.game));
       });
     }
 
     function openGamePackages(game) {
+      if (!el.packagesPanel || !el.packagesList) return;
       const items = state.packages.filter((p) => p.game === game);
-      el.selectedGameTitle.textContent = `${game} Packages`;
+      if (el.selectedGameTitle) el.selectedGameTitle.textContent = `${game} Packages`;
       el.packagesList.innerHTML = items.map((pkg) => `
         <div class="pkg-item">
           <div>
@@ -319,14 +327,15 @@
       el.packagesPanel.style.display = 'block';
 
       el.packagesList.querySelectorAll('button[data-pkg-id]').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        on(btn, 'click', () => {
           openTopupModal(btn.dataset.pkgGame);
-          el.packageSelect.value = btn.dataset.pkgId;
+          if (el.packageSelect) el.packageSelect.value = btn.dataset.pkgId;
         });
       });
     }
 
     function populateGameSelect(preselectedGame = '') {
+      if (!el.gameSelect) return;
       const games = [...new Set(state.packages.map((p) => p.game).filter(Boolean))];
       el.gameSelect.innerHTML = games.map((g) => `<option value="${g}">${g}</option>`).join('');
       if (preselectedGame && games.includes(preselectedGame)) el.gameSelect.value = preselectedGame;
@@ -334,6 +343,7 @@
     }
 
     function populatePackageSelect() {
+      if (!el.gameSelect || !el.packageSelect) return;
       const game = el.gameSelect.value;
       const items = state.packages.filter((p) => p.game === game);
       el.packageSelect.innerHTML = items.map((p) => (
@@ -342,47 +352,49 @@
     }
 
     function renderOrders() {
-      el.orderCount.textContent = state.orders.length;
-      el.ordersList.innerHTML = state.orders.length ? state.orders.map((o) => `
-        <div class="order-row">
-          <div>
-            <div style="font-weight:700;">${o.game || ''} - ${o.package_name || ''}</div>
-            <div class="muted">Player ID: ${o.player_id} · ${Number(o.price ?? o.price_mmk ?? 0).toLocaleString()} MMK</div>
+      if (el.orderCount) el.orderCount.textContent = state.orders.length;
+      if (el.ordersList) {
+        el.ordersList.innerHTML = state.orders.length ? state.orders.map((o) => `
+          <div class="order-row">
+            <div>
+              <div style="font-weight:700;">${o.game || ''} - ${o.package_name || ''}</div>
+              <div class="muted">Player ID: ${o.player_id} · ${Number(o.price ?? o.price_mmk ?? 0).toLocaleString()} MMK</div>
+            </div>
+            <span class="badge">${o.status || 'pending'}</span>
           </div>
-          <span class="badge">${o.status || 'pending'}</span>
-        </div>
-      `).join('') : '<div class="muted">Order မရှိသေးပါ။</div>';
+        `).join('') : '<div class="muted">Order မရှိသေးပါ။</div>';
+      }
+      if (el.adminOrdersList) {
+        el.adminOrdersList.innerHTML = state.orders.length ? state.orders.map((o) => `
+          <div class="order-row">
+            <div>
+              <div style="font-weight:700;">#${o.id} · ${o.game || ''} (${o.player_id})</div>
+              <div class="muted">Status: ${o.status || 'pending'}</div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button type="button" class="primary" data-approve="${o.id}">Approve</button>
+              <button type="button" class="danger" data-reject="${o.id}">Reject</button>
+            </div>
+          </div>
+        `).join('') : '<div class="muted">စစ်ဆေးရမယ့် Order မရှိပါ။</div>';
 
-      el.adminOrdersList.innerHTML = state.orders.length ? state.orders.map((o) => `
-        <div class="order-row">
-          <div>
-            <div style="font-weight:700;">#${o.id} · ${o.game || ''} (${o.player_id})</div>
-            <div class="muted">Status: ${o.status || 'pending'}</div>
-          </div>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <button type="button" class="primary" data-approve="${o.id}">Approve</button>
-            <button type="button" class="danger" data-reject="${o.id}">Reject</button>
-          </div>
-        </div>
-      `).join('') : '<div class="muted">စစ်ဆေးရမယ့် Order မရှိပါ။</div>';
-
-      el.adminOrdersList.querySelectorAll('[data-approve]').forEach((btn) => {
-        btn.addEventListener('click', () => updateOrderStatus(btn.dataset.approve, 'approved'));
-      });
-      el.adminOrdersList.querySelectorAll('[data-reject]').forEach((btn) => {
-        btn.addEventListener('click', () => updateOrderStatus(btn.dataset.reject, 'rejected'));
-      });
+        el.adminOrdersList.querySelectorAll('[data-approve]').forEach((btn) => {
+          on(btn, 'click', () => updateOrderStatus(btn.dataset.approve, 'approved'));
+        });
+        el.adminOrdersList.querySelectorAll('[data-reject]').forEach((btn) => {
+          on(btn, 'click', () => updateOrderStatus(btn.dataset.reject, 'rejected'));
+        });
+      }
     }
 
     async function loadPackages() {
-      state.packages = FALLBACK_PACKAGES;
       renderGames();
       populateGameSelect();
       try {
         const rows = await sbFetch('packages?select=*&order=id.asc');
         if (Array.isArray(rows) && rows.length) {
           state.packages = rows;
-          el.banner.style.display = 'none';
+          if (el.banner) el.banner.style.display = 'none';
           renderGames();
           populateGameSelect();
         }
@@ -411,25 +423,24 @@
       }
     }
 
-    el.modeTopup.addEventListener('click', () => { showSection('shop'); openTopupModal(el.gameSelect.value || ''); });
-    el.modeHistory.addEventListener('click', () => showSection('history'));
-    el.ordersBtn.addEventListener('click', () => showSection('history'));
-    el.closePackagesBtn.addEventListener('click', () => { el.packagesPanel.style.display = 'none'; });
-    el.gameSelect.addEventListener('change', populatePackageSelect);
-    el.closeTopupModal.addEventListener('click', closeTopupModalFn);
-    el.cancelTopupBtn.addEventListener('click', closeTopupModalFn);
-    el.topupModal.addEventListener('click', (e) => { if (e.target === el.topupModal) closeTopupModalFn(); });
+    on(el.modeTopup, 'click', () => { showSection('shop'); openTopupModal(el.gameSelect?.value || ''); });
+    on(el.modeHistory, 'click', () => showSection('history'));
+    on(el.ordersBtn, 'click', () => showSection('history'));
+    on(el.closePackagesBtn, 'click', () => { if (el.packagesPanel) el.packagesPanel.style.display = 'none'; });
+    on(el.gameSelect, 'change', populatePackageSelect);
+    on(el.closeTopupModal, 'click', closeTopupModalFn);
+    on(el.cancelTopupBtn, 'click', closeTopupModalFn);
+    on(el.topupModal, 'click', (e) => { if (e.target === el.topupModal) closeTopupModalFn(); });
 
-    el.topupForm.addEventListener('submit', async (e) => {
+    on(el.topupForm, 'submit', async (e) => {
       e.preventDefault();
-      const pkg = state.packages.find((p) => String(p.id) === String(el.packageSelect.value));
-      const price = pkg ? getPkgPrice(pkg) : 0;
+      const pkg = state.packages.find((p) => String(p.id) === String(el.packageSelect?.value));
       const payload = {
-        game: el.gameSelect.value,
+        game: el.gameSelect?.value || '',
         package_name: pkg ? pkg.name : '',
-        price,
-        player_id: el.playerIdInput.value.trim(),
-        receipt_name: el.receiptInput.files?.[0]?.name || '',
+        price: pkg ? getPkgPrice(pkg) : 0,
+        player_id: (el.playerIdInput?.value || '').trim(),
+        receipt_name: el.receiptInput?.files?.[0]?.name || '',
         status: 'pending'
       };
 
@@ -441,20 +452,20 @@
         localStorage.setItem('gs_local_orders', JSON.stringify(state.orders));
         renderOrders();
       }
-      el.topupForm.reset();
+      el.topupForm?.reset();
       closeTopupModalFn();
       showSection('history');
     });
 
-    el.adminBtn.addEventListener('click', () => {
+    on(el.adminBtn, 'click', () => {
       if (state.isAdmin) return showSection('admin');
-      el.adminModal.classList.add('open');
+      el.adminModal?.classList.add('open');
     });
-    el.closeAdminModal.addEventListener('click', () => el.adminModal.classList.remove('open'));
-    el.verifyAdminPinBtn.addEventListener('click', () => {
-      if (el.adminPinInput.value === '1234') {
+    on(el.closeAdminModal, 'click', () => el.adminModal?.classList.remove('open'));
+    on(el.verifyAdminPinBtn, 'click', () => {
+      if (el.adminPinInput?.value === '1234') {
         state.isAdmin = true;
-        el.adminModal.classList.remove('open');
+        el.adminModal?.classList.remove('open');
         showSection('admin');
       } else {
         alert('PIN မှားနေပါသည်။');
