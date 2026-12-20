@@ -165,6 +165,7 @@
       color: #fff;
       width: 100%;
     }
+    .product-card:active { transform: scale(0.98); }
     .prod-icon {
       width: 56px;
       height: 56px;
@@ -328,7 +329,6 @@
     .btn-gray { background: #374151; }
     .btn-full { width: 100%; padding: 13px; font-size: 15px; border-radius: 12px; }
 
-    /* Account Screen */
     .profile-card {
       background: #171926;
       border: 1px solid #2b2f47;
@@ -426,7 +426,6 @@
     }
     .accordion-card.open .accordion-body { display: block; }
 
-    /* Auth / Register & OTP Card */
     .auth-card {
       background: #f8fafc;
       color: #0f172a;
@@ -544,7 +543,6 @@
   <main class="container">
     <div id="dbErrorBanner" class="banner-err"></div>
 
-    <!-- HOME -->
     <section id="homeScreen" class="screen active">
       <div class="notice-box">
         <div class="notice-title">ငွေဖြည့်ဖတ်ရန် သတိပေးချက်</div>
@@ -576,7 +574,6 @@
       <div id="gamesGrid" class="products-grid"></div>
     </section>
 
-    <!-- TOP-UP -->
     <section id="topupScreen" class="screen">
       <div class="sub-header">
         <button type="button" class="back-btn" id="backFromTopupBtn">‹ TopUp to your account</button>
@@ -625,11 +622,9 @@
         </div>
 
         <button type="submit" class="btn btn-green btn-full" style="margin-top:14px;">Buy</button>
-        <button type="button" class="btn btn-blue btn-full" style="margin-top:8px;" id="topupTgFallbackBtn">Order မှတ်တမ်း Copy လုပ်မည် (@Arden98155)</button>
       </form>
     </section>
 
-    <!-- DETAIL -->
     <section id="detailScreen" class="screen">
       <div class="sub-header">
         <button type="button" class="back-btn" id="backFromDetailBtn">‹ <span id="detailTitle">Mobile Legends</span></button>
@@ -665,7 +660,6 @@
       <div id="packagesGrid" class="pkg-grid-3"></div>
     </section>
 
-    <!-- ORDERS -->
     <section id="historyScreen" class="screen">
       <div class="sub-header">
         <button type="button" class="back-btn" id="backFromHistoryBtn">‹ <span id="historyTitle">အော်ဒါများ</span></button>
@@ -675,7 +669,6 @@
       </div>
     </section>
 
-    <!-- ACCOUNT -->
     <section id="accountScreen" class="screen">
       <div class="profile-card">
         <div style="display:flex;align-items:center;gap:12px;">
@@ -769,7 +762,6 @@
     <button type="button" class="nav-btn" id="navAccount">👤<span>Account</span></button>
   </nav>
 
-  <!-- REGISTER & VERIFY EMAIL CODE MODAL -->
   <div id="authModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal auth-card" style="max-width:440px;max-height:92vh;overflow:auto;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -821,7 +813,6 @@
     </div>
   </div>
 
-  <!-- SUCCESS POPUP MODAL -->
   <div id="successModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal" style="background:#ffffff;color:#0f172a;text-align:center;">
       <div style="width:64px;height:64px;border-radius:50%;background:#dcfce7;color:#16a34a;display:grid;place-items:center;margin:0 auto 12px;font-weight:900;font-size:20px;">OK</div>
@@ -833,7 +824,6 @@
     </div>
   </div>
 
-  <!-- ORDER MODAL -->
   <div id="orderModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal" style="background:#141624;border-color:#2b2f47;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -877,7 +867,6 @@
     </div>
   </div>
 
-  <!-- TG MODAL -->
   <div id="tgModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -1230,7 +1219,6 @@
       on(btn, 'click', () => btn.closest('.accordion-card')?.classList.toggle('open'));
     });
 
-    /* Auth / Register & OTP */
     on($('openRegisterBtn'), 'click', () => {
       if (el.authTitle) el.authTitle.textContent = 'Create Your Account';
       if (el.registerForm) el.registerForm.style.display = 'block';
@@ -1346,15 +1334,6 @@
         el.walletPreviewImg.src = URL.createObjectURL(f);
         el.walletPreviewWrap.style.display = 'block';
       }
-    });
-
-    on($('topupTgFallbackBtn'), 'click', () => {
-      const amt = Number(el.walletAmountInput?.value || 0);
-      if (!amt) {
-        alert('ငွေပမာဏ အရင်ရွေးပါ (သို့မဟုတ် ရိုက်ထည့်ပါ)။');
-        return;
-      }
-      openTelegramReceiptFallback(`Wallet Top-Up: ${amt.toLocaleString()} MMK`);
     });
 
     on(el.walletTopupForm, 'submit', async (e) => {
