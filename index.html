@@ -328,6 +328,16 @@
     .btn-blue { background: var(--blue); }
     .btn-gray { background: #374151; }
     .btn-full { width: 100%; padding: 13px; font-size: 15px; border-radius: 12px; }
+    .ban-warning {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-top: 8px;
+    }
 
     .profile-card {
       background: #171926;
@@ -514,7 +524,6 @@
       color: var(--text);
     }
     .muted { color: var(--muted); font-size: 12px; }
-    .req-note { color: #facc15; font-size: 12px; font-weight: 700; margin-top: 4px; }
     .tg-link {
       display: flex;
       justify-content: space-between;
@@ -546,7 +555,7 @@
     <section id="homeScreen" class="screen active">
       <div class="notice-box">
         <div class="notice-title">ငွေဖြည့်ဖတ်ရန် သတိပေးချက်</div>
-        WavePay (<strong>09 691215288</strong>) သို့ ငွေလွှဲပြီး ချက်ချင်း Order တင်နိုင်ပါသည်။ <strong>KBZ မရသေးပါ။</strong> Gallery မပွင့်ရင် ဝယ်မည် နှိပ်ပြီး Telegram <strong>@Arden98155</strong> ထဲ Receipt ပုံပို့ပေးပါ။
+        WavePay (<strong>09 691215288</strong>) သို့ ငွေလွှဲပြီး Receipt ပုံမထည့်ရင် အကောင့်ထဲ ငွေမဝင်ပါ။ <strong>KBZ မရသေးပါ။</strong> AI ဖြင့်ပြုပြင်ထားသော/အတု Receipt ပုံများဖြင့် ငွေဖြည့်ပါက အကောင့် <strong>Ban</strong> ခံရမည်။
       </div>
 
       <div class="hero-banner">
@@ -605,7 +614,7 @@
         <div class="bank-card">
           <div style="font-size:12px;line-height:1.5;">
             <div style="font-weight:800;margin-bottom:3px;" id="bankDetailsText">WavePay · 09 691215288 (Game Shop)</div>
-            <div class="muted">KBZ မရသေးပါ။ WavePay သို့ ငွေလွှဲပြီး Buy နှိပ်ပါ။</div>
+            <div class="muted">KBZ မရသေးပါ။ WavePay သို့ ငွေလွှဲပြီး Receipt ပုံထည့်၍ Buy နှိပ်ပါ။</div>
           </div>
           <button type="button" class="copy-btn" id="copyBankBtn">Copy</button>
         </div>
@@ -613,12 +622,15 @@
         <label for="walletAmountInput">Amount</label>
         <input id="walletAmountInput" type="number" min="1000" placeholder="Enter your amount" required />
 
-        <label for="walletReceiptInput">Upload Payment Screenshot (Optional fallback via Telegram)</label>
-        <div class="req-note">Browser မှာ ပုံရွေးမရရင် Buy နှိပ်ပြီး @Arden98155 ထံ Receipt ပုံပို့ပါ။</div>
-        <input id="walletReceiptInput" type="file" accept="image/*" style="display:block;margin-top:8px;padding:10px;" />
+        <label for="walletReceiptInput">Upload Payment Screenshot (Required)</label>
+        <input id="walletReceiptInput" type="file" accept="image/*" required style="display:block;margin-top:6px;padding:10px;" />
         <div id="walletReceiptLabel" class="muted" style="margin-top:4px;">No file chosen</div>
         <div id="walletPreviewWrap" style="display:none;margin-top:10px;">
           <img id="walletPreviewImg" alt="Receipt Preview" style="width:100%;max-height:220px;object-fit:contain;border-radius:10px;border:1px solid var(--border);" />
+        </div>
+
+        <div class="ban-warning">
+          Receipt ပုံမထည့်ရင် အကောင့်ထဲ ငွေမဝင်ပါ။ AI ဖြင့်ပြုပြင်ထားသော/အတု Receipt ပုံများ ထည့်သွင်းပါက အကောင့် <strong>Ban</strong> ခံရမည်။
         </div>
 
         <button type="submit" class="btn btn-green btn-full" style="margin-top:14px;">Buy</button>
@@ -851,8 +863,11 @@
           <strong id="modalWalletBalance" style="color:#facc15;">0 ကျပ်</strong>
         </div>
 
-        <label for="orderReceiptInput">Receipt ပုံ (ပုံရွေးမရရင် ဝယ်မည် နှိပ်ပြီး @Arden98155 ထံ ပို့ပါ)</label>
-        <input id="orderReceiptInput" type="file" accept="image/*" />
+        <label for="orderReceiptInput">Receipt ပုံ (Required)</label>
+        <input id="orderReceiptInput" type="file" accept="image/*" required />
+        <div class="ban-warning">
+          Receipt ပုံမထည့်ရင် Order မတင်နိုင်ပါ။ AI ဖြင့်ပြုပြင်ထားသော/အတု Receipt ပုံများဖြင့် တင်ပါက အကောင့် <strong>Ban</strong> ခံရမည်။
+        </div>
 
         <label style="display:flex;align-items:center;gap:8px;color:#fff;font-size:13px;margin-top:12px;cursor:pointer;">
           <input id="confirmInfoCheck" type="checkbox" required style="width:auto;" />
@@ -1006,13 +1021,6 @@
       if (el.acctVerifyBadge) el.acctVerifyBadge.textContent = saved.verified ? 'Email ✓ ⌄' : 'Unverified ⌄';
     }
 
-    function openTelegramReceiptFallback(summaryText) {
-      const note = `${summaryText} | WavePay: ${WAVE_PHONE} (KBZ မရသေးပါ) | TG: @Arden98155`;
-      if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(note).catch(() => {});
-      }
-    }
-
     function showBanner(msg) {
       if (!el.banner) return;
       el.banner.style.display = 'block';
@@ -1127,7 +1135,7 @@
     function renderOrders() {
       if (el.orderCount) el.orderCount.textContent = state.orders.length;
       const approvedSum = state.orders
-        .filter((o) => o.status === 'approved' && o.game === 'Wallet Top-Up')
+        .filter((o) => o.status === 'approved' && o.game === 'Wallet Top-Up' && o.receipt_name && o.receipt_name !== 'TG_FALLBACK')
         .reduce((sum, o) => sum + Number(o.price || 0), 0);
       state.walletBalance = approvedSum;
       const formattedBal = `${state.walletBalance.toLocaleString()} ကျပ်`;
@@ -1148,7 +1156,7 @@
           <div class="order-row">
             <div>
               <div style="font-weight:700;font-size:13px;">${o.game || ''} - ${o.package_name || ''}</div>
-              <div class="muted">ID/Username: ${o.player_id} · ${Number(o.price || 0).toLocaleString()} MMK${o.receipt_name ? ` · ${o.receipt_name}` : ' · TG Receipt'}</div>
+              <div class="muted">ID/Username: ${o.player_id} · ${Number(o.price || 0).toLocaleString()} MMK · Receipt: ${o.receipt_name || 'Missing'}</div>
             </div>
             <span class="badge">${o.status || 'pending'}</span>
           </div>
@@ -1338,22 +1346,23 @@
     on(el.walletTopupForm, 'submit', async (e) => {
       e.preventDefault();
       const amt = Number(el.walletAmountInput?.value || 0);
-      if (!amt) return;
       const receiptFile = el.walletReceiptInput?.files?.[0];
+      if (!amt) return;
+      if (!receiptFile) {
+        alert('Receipt ပုံမထည့်ရင် အကောင့်ထဲ ငွေမဝင်ပါ။ AI ဖြင့်ပြုပြင်ထားသောပုံများ ထည့်ပါက Ban ခံရမည်။');
+        return;
+      }
       await saveOrder({
         game: 'Wallet Top-Up',
         package_name: `WavePay (${WAVE_PHONE}) Deposit`,
         price: amt,
         player_id: 'WALLET',
-        receipt_name: receiptFile ? receiptFile.name : 'TG_FALLBACK',
+        receipt_name: receiptFile.name,
         status: 'pending'
       });
       el.walletTopupForm.reset();
       if (el.walletReceiptLabel) el.walletReceiptLabel.textContent = 'No file chosen';
       if (el.walletPreviewWrap) el.walletPreviewWrap.style.display = 'none';
-      if (!receiptFile) {
-        openTelegramReceiptFallback(`Wallet Top-Up: ${amt.toLocaleString()} MMK`);
-      }
       goHistory('topup');
     });
 
@@ -1389,21 +1398,21 @@
       e.preventDefault();
       if (!state.selectedPkg) return;
       const receiptFile = el.orderReceiptInput?.files?.[0];
+      if (!receiptFile) {
+        alert('Receipt ပုံမထည့်ရင် Order မတင်နိုင်ပါ။ AI ဖြင့်ပြုပြင်ထားသောပုံများ ထည့်ပါက Ban ခံရမည်။');
+        return;
+      }
       const playerId = (el.playerIdInput?.value || '').trim();
-      const summary = `${state.selectedGame} · ${state.selectedPkg.name} (${state.selectedRegion}) · ID: ${playerId} · ${getPrice(state.selectedPkg).toLocaleString()} MMK`;
       await saveOrder({
         game: state.selectedGame,
         package_name: `${state.selectedPkg.name} (${state.selectedRegion})`,
         price: getPrice(state.selectedPkg),
         player_id: playerId,
-        receipt_name: receiptFile ? receiptFile.name : 'TG_FALLBACK',
+        receipt_name: receiptFile.name,
         status: 'pending'
       });
       el.orderForm.reset();
       closeOrder();
-      if (!receiptFile) {
-        openTelegramReceiptFallback(summary);
-      }
       goHistory('all');
     });
 
