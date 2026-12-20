@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Game Shop - Storefront</title>
+  <title>APK Game Shop - Storefront</title>
   <style>
     :root {
       --bg: #0f1014;
@@ -15,7 +15,6 @@
       --green: #16a34a;
       --yellow: #facc15;
       --blue: #2563eb;
-      --danger: #ef4444;
     }
     * { box-sizing: border-box; }
     body {
@@ -23,15 +22,15 @@
       font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 78px;
+      padding-bottom: 86px;
     }
     .topbar {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(15, 16, 20, 0.94);
+      background: rgba(15, 16, 20, 0.95);
       backdrop-filter: blur(10px);
-      padding: 12px 14px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -46,8 +45,8 @@
       display: grid;
       place-items: center;
       font-weight: 900;
-      font-size: 16px;
-      letter-spacing: -0.5px;
+      font-size: 14px;
+      cursor: pointer;
     }
     .top-right { display: flex; align-items: center; gap: 8px; }
     .wallet-pill {
@@ -72,7 +71,7 @@
       place-items: center;
       font-size: 16px;
     }
-    .container { max-width: 720px; margin: 0 auto; padding: 12px 14px; }
+    .container { max-width: 760px; margin: 0 auto; padding: 12px 14px; }
     .banner-err {
       background: rgba(239, 68, 68, 0.16);
       border: 1px solid rgba(239, 68, 68, 0.45);
@@ -84,22 +83,24 @@
       display: none;
       word-break: break-word;
     }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .notice-box {
+      background: #14151a;
+      border: 1px solid #2b2d37;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .notice-title { color: #facc15; font-weight: 800; margin-bottom: 6px; text-align: center; }
     .hero-banner {
       border-radius: 16px;
       background: linear-gradient(135deg, #1d4ed8 0%, #0f172a 55%, #065f46 100%);
       border: 1px solid var(--border);
       padding: 18px 16px;
       margin-bottom: 12px;
-    }
-    .hero-banner h2 {
-      margin: 0 0 6px;
-      font-size: 20px;
-      line-height: 1.3;
-    }
-    .hero-banner p {
-      margin: 0;
-      font-size: 13px;
-      color: #e5e7eb;
     }
     .install-card {
       background: var(--surface);
@@ -164,7 +165,6 @@
       color: #fff;
       width: 100%;
     }
-    .product-card:active { transform: scale(0.98); }
     .prod-icon {
       width: 56px;
       height: 56px;
@@ -177,49 +177,131 @@
       flex-shrink: 0;
     }
     .prod-info { min-width: 0; }
-    .prod-name {
+    .prod-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .prod-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .sub-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .back-btn {
+      background: transparent;
+      border: 0;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 4px;
+    }
+    .curr-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: #fff;
+      border-radius: 10px;
+      padding: 7px 12px;
       font-size: 13px;
       font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
-    .prod-sub {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-    .section { display: none; }
-    .section.active { display: block; }
-    .panel-card {
+    .card-box {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px;
-      margin-top: 14px;
+      margin-bottom: 12px;
     }
-    .pkg-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .amt-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 10px;
+      margin-top: 10px;
+    }
+    .amt-btn {
       background: var(--surface-2);
       border: 1px solid var(--border);
+      color: #fff;
       border-radius: 10px;
-      padding: 10px 12px;
-      margin-top: 8px;
-    }
-    .btn {
-      border: 0;
-      border-radius: 9px;
-      padding: 8px 12px;
+      padding: 12px 8px;
       font-weight: 700;
       cursor: pointer;
-      color: #fff;
     }
-    .btn-green { background: var(--green); }
-    .btn-gray { background: #374151; }
-    .btn-danger { background: var(--danger); }
+    .amt-btn.active { border-color: var(--blue); background: rgba(37, 99, 235, 0.22); }
+    .bank-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .copy-btn {
+      background: #111216;
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .detail-tools {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .region-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .region-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: #fff;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .region-pill.active { background: var(--blue); border-color: var(--blue); }
+    .tab-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active { color: #fff; border-bottom: 3px solid var(--blue); background: var(--surface-2); }
+    .pkg-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .pkg-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pkg-badge {
+      font-size: 10px;
+      background: rgba(37, 99, 235, 0.25);
+      color: #93c5fd;
+      border-radius: 999px;
+      padding: 2px 7px;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+    .pkg-price { font-size: 12px; font-weight: 800; color: #facc15; }
     .order-row {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -240,6 +322,145 @@
       background: rgba(37, 99, 235, 0.25);
       color: #93c5fd;
     }
+    .btn { border: 0; border-radius: 9px; padding: 10px 12px; font-weight: 700; cursor: pointer; color: #fff; }
+    .btn-green { background: var(--green); }
+    .btn-blue { background: var(--blue); }
+    .btn-gray { background: #374151; }
+    .btn-full { width: 100%; padding: 13px; font-size: 15px; border-radius: 12px; }
+
+    /* Account Screen */
+    .profile-card {
+      background: #171926;
+      border: 1px solid #2b2f47;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .avatar-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 2px solid #818cf8;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 20px;
+      color: #c7d2fe;
+      flex-shrink: 0;
+    }
+    .acct-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .acct-pill-btn {
+      background: #171926;
+      border: 1px solid #2b2f47;
+      color: #fff;
+      border-radius: 12px;
+      padding: 13px 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .loyalty-card {
+      background: #161829;
+      border: 1.5px solid #4f46e5;
+      border-radius: 16px;
+      padding: 16px;
+      margin: 12px 0;
+    }
+    .rank-pill {
+      display: inline-block;
+      background: #818cf8;
+      color: #0f1014;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin: 10px 0 14px;
+    }
+    .points-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .point-box {
+      background: #202336;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .accordion-card {
+      background: #171926;
+      border: 1px solid #2b2f47;
+      border-radius: 14px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .accordion-head {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      color: #fff;
+      padding: 15px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .accordion-body {
+      display: none;
+      padding: 0 16px 14px;
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+    .accordion-card.open .accordion-body { display: block; }
+
+    /* Auth / Register & OTP Card */
+    .auth-card {
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 20px;
+      padding: 20px 18px;
+      border: 1px solid #cbd5e1;
+    }
+    .auth-card label { color: #334155; font-weight: 700; }
+    .auth-card input {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+    .otp-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-top: 10px;
+    }
+    .otp-sent-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-top: 10px;
+    }
+
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -248,15 +469,15 @@
       background: #0b0c10;
       border-top: 1px solid #22232b;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 8px 6px 10px;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 2px 10px;
       z-index: 40;
     }
     .nav-btn {
       border: 0;
       background: transparent;
       color: var(--muted);
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -283,8 +504,6 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 18px;
-      max-height: 90vh;
-      overflow-y: auto;
     }
     label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 5px; }
     input, select {
@@ -296,111 +515,387 @@
       color: var(--text);
     }
     .muted { color: var(--muted); font-size: 12px; }
+    .req-note { color: #facc15; font-size: 12px; font-weight: 700; margin-top: 4px; }
+    .tg-link {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-decoration: none;
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .tg-link:hover { border-color: var(--blue); }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="logo-box">GS</div>
+    <div class="logo-box" id="logoHomeBtn">APK</div>
     <div class="top-right">
-      <button type="button" class="wallet-pill" id="walletTopupBtn">0 ကျပ် +</button>
-      <button type="button" class="bell-btn" id="bellOrdersBtn" title="Orders">🔔</button>
+      <button type="button" class="wallet-pill" id="walletTopupBtn"><span id="walletBalance">0</span> ကျပ် +</button>
+      <button type="button" class="bell-btn" id="bellOrdersBtn" title="Notifications / Orders">🔔</button>
     </div>
   </header>
 
   <main class="container">
     <div id="dbErrorBanner" class="banner-err"></div>
 
-    <div class="hero-banner">
-      <h2>24 Hr စိတ်ကြိုက်ဝယ်ယူလို့ရပါပြီ</h2>
-      <p>KBZPay / WavePay နဲ့ အလွယ်တကူ ငွေဖြည့်ပြီး ချက်ချင်း Order တင်နိုင်ပါတယ်။</p>
-    </div>
-
-    <div class="install-card">
-      <div class="install-left">
-        <div class="logo-box" style="width:40px;height:40px;font-size:14px;">GS</div>
-        <div>
-          <div style="font-weight:800;font-size:14px;">Game Shop</div>
-          <div class="muted">Fast, secure &amp; better</div>
-        </div>
+    <!-- HOME -->
+    <section id="homeScreen" class="screen active">
+      <div class="notice-box">
+        <div class="notice-title">ငွေဖြည့်ဖတ်ရန် သတိပေးချက်</div>
+        WavePay (<strong>09 691215288</strong>) သို့ ငွေလွှဲပြီး ချက်ချင်း Order တင်နိုင်ပါသည်။ <strong>KBZ မရသေးပါ။</strong> Gallery မပွင့်ရင် ဝယ်မည် နှိပ်ပြီး Telegram <strong>@Arden98155</strong> ထဲ Receipt ပုံပို့ပေးပါ။
       </div>
-      <button type="button" class="install-btn" id="installHintBtn">Top-Up ↓</button>
-    </div>
 
-    <div class="action-row">
-      <button type="button" class="action-btn topup" id="modeTopup">ငွေဖြည့်မည်</button>
-      <button type="button" class="action-btn orders" id="modeHistory">အော်ဒါများ (<span id="orderCount">0</span>)</button>
-    </div>
+      <div class="hero-banner">
+        <div style="font-weight:900;font-size:19px;">24 Hr စိတ်ကြိုက်ဝယ်ယူလို့ရပါပြီ</div>
+        <div class="muted" style="color:#e5e7eb;margin-top:4px;">Instant Top-Up · WavePay 09 691215288 · KBZ မရသေးပါ</div>
+      </div>
 
-    <section id="shopSection" class="section active">
+      <div class="install-card">
+        <div class="install-left">
+          <div class="logo-box" style="width:40px;height:40px;font-size:12px;">APK</div>
+          <div>
+            <div style="font-weight:800;font-size:14px;">APK Game Shop</div>
+            <div class="muted">Fast, secure &amp; better</div>
+          </div>
+        </div>
+        <button type="button" class="install-btn" id="installTopupBtn">Top-Up ↓</button>
+      </div>
+
+      <div class="action-row">
+        <button type="button" class="action-btn topup" id="modeTopup">ငွေဖြည့်မည်</button>
+        <button type="button" class="action-btn orders" id="modeHistory">အော်ဒါများ (<span id="orderCount">0</span>)</button>
+      </div>
+
       <div class="section-title">OUR PRODUCTS</div>
       <div id="gamesGrid" class="products-grid"></div>
-
-      <div id="packagesPanel" class="panel-card" style="display:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h3 id="selectedGameTitle" style="margin:0; font-size:16px;">Packages</h3>
-          <button type="button" class="btn btn-gray" id="closePackagesBtn">ပိတ်မည်</button>
-        </div>
-        <div id="packagesList"></div>
-      </div>
     </section>
 
-    <section id="historySection" class="section">
-      <div class="panel-card" style="margin-top:0;">
-        <h3 style="margin:0 0 10px; font-size:16px;">အော်ဒါများ</h3>
+    <!-- TOP-UP -->
+    <section id="topupScreen" class="screen">
+      <div class="sub-header">
+        <button type="button" class="back-btn" id="backFromTopupBtn">‹ TopUp to your account</button>
+        <span class="curr-pill">MMK</span>
+      </div>
+
+      <div class="card-box">
+        <div style="font-weight:700;font-size:14px;">Select Amount (MMK)</div>
+        <div class="amt-grid" id="presetAmounts">
+          <button type="button" class="amt-btn" data-amt="5000">5,000</button>
+          <button type="button" class="amt-btn" data-amt="10000">10,000</button>
+          <button type="button" class="amt-btn" data-amt="20000">20,000</button>
+          <button type="button" class="amt-btn" data-amt="50000">50,000</button>
+          <button type="button" class="amt-btn" data-amt="100000">100,000</button>
+          <button type="button" class="amt-btn" data-amt="200000">200,000</button>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+          <button type="button" class="back-btn" style="font-size:13px;color:var(--muted);" id="topupHistoriesLink">Histories ›</button>
+        </div>
+      </div>
+
+      <form id="walletTopupForm" class="card-box">
+        <label for="bankSelect">Select Bank</label>
+        <select id="bankSelect">
+          <option value="WavePay">WavePay — 09 691215288 (Game Shop)</option>
+          <option value="KBZPay" disabled>KBZPay — KBZ မရသေးပါ</option>
+        </select>
+
+        <div class="bank-card">
+          <div style="font-size:12px;line-height:1.5;">
+            <div style="font-weight:800;margin-bottom:3px;" id="bankDetailsText">WavePay · 09 691215288 (Game Shop)</div>
+            <div class="muted">KBZ မရသေးပါ။ WavePay သို့ ငွေလွှဲပြီး Buy နှိပ်ပါ။</div>
+          </div>
+          <button type="button" class="copy-btn" id="copyBankBtn">Copy</button>
+        </div>
+
+        <label for="walletAmountInput">Amount</label>
+        <input id="walletAmountInput" type="number" min="1000" placeholder="Enter your amount" required />
+
+        <label for="walletReceiptInput">Upload Payment Screenshot (Optional fallback via Telegram)</label>
+        <div class="req-note">Browser မှာ ပုံရွေးမရရင် Buy နှိပ်ပြီး @Arden98155 ထံ Receipt ပုံပို့ပါ။</div>
+        <input id="walletReceiptInput" type="file" accept="image/*" style="display:block;margin-top:8px;padding:10px;" />
+        <div id="walletReceiptLabel" class="muted" style="margin-top:4px;">No file chosen</div>
+        <div id="walletPreviewWrap" style="display:none;margin-top:10px;">
+          <img id="walletPreviewImg" alt="Receipt Preview" style="width:100%;max-height:220px;object-fit:contain;border-radius:10px;border:1px solid var(--border);" />
+        </div>
+
+        <button type="submit" class="btn btn-green btn-full" style="margin-top:14px;">Buy</button>
+        <button type="button" class="btn btn-blue btn-full" style="margin-top:8px;" id="topupTgFallbackBtn">Order မှတ်တမ်း Copy လုပ်မည် (@Arden98155)</button>
+      </form>
+    </section>
+
+    <!-- DETAIL -->
+    <section id="detailScreen" class="screen">
+      <div class="sub-header">
+        <button type="button" class="back-btn" id="backFromDetailBtn">‹ <span id="detailTitle">Mobile Legends</span></button>
+        <span class="curr-pill">MMK</span>
+      </div>
+
+      <div class="detail-tools">
+        <input id="pkgSearchInput" type="search" placeholder="Search Items" />
+        <button type="button" class="curr-pill" id="detailGamesBtn">☰ Games</button>
+      </div>
+
+      <div class="region-row" id="regionRow">
+        <button type="button" class="region-pill active" data-region="Global">🌐 Global</button>
+        <button type="button" class="region-pill" data-region="MY">MY</button>
+        <button type="button" class="region-pill" data-region="PH">PH</button>
+        <button type="button" class="region-pill" data-region="SG">SG</button>
+        <button type="button" class="region-pill" data-region="MM">MM</button>
+        <button type="button" class="region-pill" data-region="ID">ID</button>
+        <button type="button" class="region-pill" data-region="RU">RU</button>
+      </div>
+
+      <div class="hero-banner" style="padding:14px;">
+        <div style="font-weight:900;font-size:16px;" id="detailBannerTitle">DIAMOND PRICE LIST</div>
+        <div class="muted" style="color:#e5e7eb;">Instant Delivery · Select package to order</div>
+      </div>
+
+      <div class="tab-row" id="pkgTabs">
+        <button type="button" class="tab-btn active" data-tab="all">Pass &amp; Bundle</button>
+        <button type="button" class="tab-btn" data-tab="2x">2x Diamond</button>
+        <button type="button" class="tab-btn" data-tab="other">Other Products</button>
+      </div>
+
+      <div id="packagesGrid" class="pkg-grid-3"></div>
+    </section>
+
+    <!-- ORDERS -->
+    <section id="historyScreen" class="screen">
+      <div class="sub-header">
+        <button type="button" class="back-btn" id="backFromHistoryBtn">‹ <span id="historyTitle">အော်ဒါများ</span></button>
+      </div>
+      <div class="card-box">
         <div id="ordersList"></div>
       </div>
     </section>
 
-    <section id="adminSection" class="section">
-      <div class="panel-card" style="margin-top:0;">
-        <h3 style="margin:0 0 10px; font-size:16px;">Admin Panel</h3>
-        <div id="adminOrdersList"></div>
+    <!-- ACCOUNT -->
+    <section id="accountScreen" class="screen">
+      <div class="profile-card">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="avatar-circle" id="acctAvatar">A</div>
+          <div>
+            <div style="font-weight:800;font-size:17px;" id="acctNameText">Aung2012</div>
+            <div class="muted" id="acctSubText">09 691215288 · WavePay</div>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div class="muted">လက်ကျန်</div>
+          <div style="font-weight:900;font-size:16px;margin:2px 0 6px;"><span id="acctWalletBalance">0</span></div>
+          <button type="button" class="install-btn" style="padding:6px 12px;font-size:12px;" id="acctTopupBtn">+ ငွေဖြည့်</button>
+        </div>
+      </div>
+
+      <div class="acct-2col">
+        <button type="button" class="acct-pill-btn" id="acctOrdersBtn">🧾 အော်ဒါများ</button>
+        <button type="button" class="acct-pill-btn" id="acctTopupHistoryBtn">🕒 ငွေဖြည့်မှတ်တမ်း</button>
+      </div>
+      <div class="acct-2col">
+        <button type="button" class="acct-pill-btn" id="acctNotiBtn">🔔 Notifications</button>
+        <button type="button" class="acct-pill-btn" id="openRegisterBtn">✉️ အကောင့်ဖွင့် / Verify</button>
+      </div>
+
+      <div class="loyalty-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-weight:800;font-size:15px;">☆ Loyalty</div>
+          <div class="muted">Member · 0%</div>
+        </div>
+        <div class="muted" style="text-transform:uppercase;letter-spacing:0.6px;margin-top:10px;">Loyalty Program</div>
+        <div style="font-weight:900;font-size:20px;margin-top:2px;">Member</div>
+        <div class="muted" style="margin-top:4px;">Start ordering to collect points and unlock your first loyalty level.</div>
+        <div class="rank-pill">Rank 0</div>
+        <div class="points-grid">
+          <div class="point-box">
+            <div class="muted" style="font-size:10px;">LIFETIME POINTS</div>
+            <div style="font-weight:900;font-size:20px;margin-top:4px;">0</div>
+          </div>
+          <div class="point-box">
+            <div class="muted" style="font-size:10px;">THIS MONTH</div>
+            <div style="font-weight:900;font-size:20px;margin-top:4px;">0</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-full" style="background:#262942;border:1px solid #4338ca;font-size:13px;" id="loyaltyAboutBtn">Loyalty Program အကြောင်း</button>
+      </div>
+
+      <div class="accordion-card open">
+        <button type="button" class="accordion-head" data-acc>
+          <span>🛡️ အကောင့် လုံခြုံရေး</span>
+          <span class="muted" id="acctVerifyBadge">Unverified ⌄</span>
+        </button>
+        <div class="accordion-body">Verified account protection active. WavePay only (09 691215288); KBZ မရသေးပါ။</div>
+      </div>
+
+      <div class="accordion-card">
+        <button type="button" class="accordion-head" data-acc>
+          <span>📱 Device များ</span>
+          <span class="muted">1 ခု ⌄</span>
+        </button>
+        <div class="accordion-body">Current Browser Session · Active now</div>
+      </div>
+
+      <div class="accordion-card">
+        <button type="button" class="accordion-head" data-acc>
+          <span>📞 ဆက်သွယ်ရန်</span>
+          <span class="muted">TG / Wave ⌄</span>
+        </button>
+        <div class="accordion-body">
+          Channel: <strong>APK Game Shop</strong><br />
+          Owner: <strong>@Arden98155</strong><br />
+          WavePay: <strong>09 691215288</strong>
+        </div>
+      </div>
+
+      <div class="accordion-card">
+        <button type="button" class="accordion-head" data-acc>
+          <span>🕒 ဆိုင်ဖွင့်ချိန်</span>
+          <span class="muted">24 Hr ⌄</span>
+        </button>
+        <div class="accordion-body">မြန်ဆန်တိကျပြီး အကူအညီလိုရင် 24 နာရီ ဆက်သွယ်နိုင်ပါသည်။</div>
       </div>
     </section>
   </main>
 
   <nav class="bottom-nav">
     <button type="button" class="nav-btn active" id="navShop">🏠<span>Shop</span></button>
-    <button type="button" class="nav-btn" id="navTopup">➕<span>Top-Up</span></button>
+    <button type="button" class="nav-btn" id="navTopup">💳<span>Top-Up</span></button>
     <button type="button" class="nav-btn" id="navOrders">🧾<span>Orders</span></button>
-    <button type="button" class="nav-btn" id="adminBtn">👤<span>Admin</span></button>
+    <button type="button" class="nav-btn" id="navTg">✈️<span>TG</span></button>
+    <button type="button" class="nav-btn" id="navAccount">👤<span>Account</span></button>
   </nav>
 
-  <div id="topupModal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 style="margin:0; font-size:17px;">ငွေဖြည့်ရန် (Order တင်ရန်)</h3>
-        <button type="button" class="btn btn-gray" id="closeTopupModal">✕</button>
+  <!-- REGISTER & VERIFY EMAIL CODE MODAL -->
+  <div id="authModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal auth-card" style="max-width:440px;max-height:92vh;overflow:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div style="font-weight:900;font-size:17px;" id="authTitle">Create Your Account</div>
+        <button type="button" class="btn btn-gray" id="closeAuthModal">✕</button>
       </div>
-      <form id="topupForm">
-        <label for="gameSelect">Game / Service</label>
-        <select id="gameSelect" required></select>
 
-        <label for="packageSelect">Package</label>
-        <select id="packageSelect" required></select>
+      <form id="registerForm">
+        <label for="regUsername">User Name</label>
+        <input id="regUsername" type="text" placeholder="ဥပမာ Aung2012" required />
 
-        <label for="playerIdInput">Player ID / Account</label>
-        <input id="playerIdInput" type="text" placeholder="ဥပမာ 123456789" required />
+        <label for="regPhone">Phone Number</label>
+        <input id="regPhone" type="tel" placeholder="09 691215288" required />
 
-        <label for="receiptInput">Receipt ပုံ (KBZPay / Wave)</label>
-        <input id="receiptInput" type="file" accept="image/*" />
+        <label for="regEmail">Email</label>
+        <input id="regEmail" type="email" placeholder="name@gmail.com" required />
 
-        <div style="display:flex; gap:8px; margin-top:14px;">
-          <button type="submit" class="btn btn-green" style="flex:1;">Order တင်မည်</button>
-          <button type="button" class="btn btn-gray" id="cancelTopupBtn">ပိတ်မည်</button>
+        <label for="regPassword">Password</label>
+        <input id="regPassword" type="password" minlength="6" required />
+
+        <label for="regRetypePassword">Retype Password</label>
+        <input id="regRetypePassword" type="password" minlength="6" required />
+
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:12px;">
+          <input id="regRobotCheck" type="checkbox" required style="width:auto;" />
+          <span>I'm not a robot</span>
+        </label>
+
+        <button type="submit" class="btn btn-full" style="background:#0f172a;margin-top:14px;">Register &amp; Send Code</button>
+      </form>
+
+      <form id="otpVerifyForm" style="display:none;">
+        <div class="otp-banner" id="otpTargetBanner"></div>
+        <div class="otp-sent-box">
+          ✓ Verification code ကို Email ပို့ပြီးပါပြီ။ Code ဖြည့်ပြီး account ကို activate လုပ်ပါ။
+          <div style="margin-top:4px;">Test Code: <strong id="demoOtpCodeText">246810</strong></div>
+        </div>
+
+        <label for="otpCodeInput">Verification Code (6 digits)</label>
+        <input id="otpCodeInput" type="text" inputmode="numeric" maxlength="6" placeholder="6 လုံးထည့်ပါ" required />
+
+        <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+          <button type="button" class="copy-btn" id="backToRegisterBtn">← ပြန်စမည်</button>
+        </div>
+
+        <button type="submit" class="btn btn-blue btn-full" style="margin-top:10px;">→] Verify &amp; Register</button>
+        <button type="button" class="btn btn-gray btn-full" style="margin-top:8px;background:#e2e8f0;color:#0f172a;" id="resendOtpBtn">↻ Code ပြန်ပို့မည်</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SUCCESS POPUP MODAL -->
+  <div id="successModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal" style="background:#ffffff;color:#0f172a;text-align:center;">
+      <div style="width:64px;height:64px;border-radius:50%;background:#dcfce7;color:#16a34a;display:grid;place-items:center;margin:0 auto 12px;font-weight:900;font-size:20px;">OK</div>
+      <h3 style="margin:0;font-size:20px;">Success</h3>
+      <div id="successMessageText" style="margin:10px 0 16px;font-size:14px;color:#334155;line-height:1.5;">
+        အကောင့်ဖွင့်ခြင်းအောင်မြင်ပါတယ်...
+      </div>
+      <button type="button" class="btn btn-green btn-full" id="closeSuccessBtn">OK</button>
+    </div>
+  </div>
+
+  <!-- ORDER MODAL -->
+  <div id="orderModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal" style="background:#141624;border-color:#2b2f47;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;font-size:17px;">အချက်အလက်များဖြည့်သွင်းပါ</h3>
+        <button type="button" class="btn btn-gray" id="closeOrderModal">✕</button>
+      </div>
+      <form id="orderForm">
+        <div style="background:#1f2233;border:1px solid #353a54;border-radius:12px;padding:12px;margin-top:12px;font-size:13px;line-height:1.5;">
+          Order တင်ပြီးပါက Order ရယူရန် <strong>@Arden98155</strong> (APK Game Shop) Telegram တွင် ဆက်သွယ်ပါ။ WavePay: <strong>09 691215288</strong> (KBZ မရသေးပါ)။
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
+          <label for="playerIdInput" id="playerIdLabel" style="margin:0;">Player ID / Account</label>
+          <button type="button" class="copy-btn" id="saveIdBtn">Save ID</button>
+        </div>
+        <input id="playerIdInput" type="text" placeholder="ဥပမာ 123456789 (1234) / @username" required />
+
+        <div style="background:#ffffff;color:#111827;border-radius:14px;padding:14px 16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800;">
+          <span id="orderSummaryText">CapCut · Pro 1 Month</span>
+          <span id="orderPriceText" style="color:#1d4ed8;white-space:nowrap;">18,000 Ks</span>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;background:#1a1d2e;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:13px;">
+          <span class="muted">လက်ကျန်ငွေ =</span>
+          <strong id="modalWalletBalance" style="color:#facc15;">0 ကျပ်</strong>
+        </div>
+
+        <label for="orderReceiptInput">Receipt ပုံ (ပုံရွေးမရရင် ဝယ်မည် နှိပ်ပြီး @Arden98155 ထံ ပို့ပါ)</label>
+        <input id="orderReceiptInput" type="file" accept="image/*" />
+
+        <label style="display:flex;align-items:center;gap:8px;color:#fff;font-size:13px;margin-top:12px;cursor:pointer;">
+          <input id="confirmInfoCheck" type="checkbox" required style="width:auto;" />
+          <span>အချက်အလက်များမှန်ကန်ပါတယ်</span>
+        </label>
+
+        <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:10px;margin-top:14px;">
+          <button type="button" class="btn btn-gray" id="cancelOrderBtn" style="background:#1e2030;border:1px solid #353a54;padding:12px;">မဝယ်သေးပါ</button>
+          <button type="submit" class="btn" style="background:#4f46e5;padding:12px;">ဝယ်မည်</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="adminModal" class="modal-backdrop" aria-hidden="true">
+  <!-- TG MODAL -->
+  <div id="tgModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal">
-      <h3 style="margin:0 0 8px;">Admin PIN</h3>
-      <label for="adminPinInput">PIN ထည့်ပါ</label>
-      <input id="adminPinInput" type="password" placeholder="1234" />
-      <div style="display:flex; gap:8px; margin-top:12px;">
-        <button type="button" class="btn btn-green" id="verifyAdminPinBtn" style="flex:1;">ဝင်မည်</button>
-        <button type="button" class="btn btn-gray" id="closeAdminModal">ပိတ်မည်</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;font-size:16px;">Telegram ဆက်သွယ်ရန်</h3>
+        <button type="button" class="btn btn-gray" id="closeTgModal">✕</button>
+      </div>
+      <div class="muted" style="margin-top:8px;">
+        Order တင်ပြီး Receipt ပုံပို့ရန် သို့မဟုတ် အကူအညီလိုရင် Telegram app ထဲမှာ <strong>APK Game Shop</strong> နဲ့ <strong>@Arden98155</strong> ကို ရှာပြီး ဆက်သွယ်ပါ။
+      </div>
+      <div style="display:grid;gap:10px;margin-top:14px;">
+        <button type="button" class="tg-link" id="copyTgChannelBtn">
+          <span>📢 TG Channel — APK Game Shop</span>
+          <span>Copy ›</span>
+        </button>
+        <button type="button" class="tg-link" id="copyTgOwnerBtn">
+          <span>👤 TG Owner — @Arden98155</span>
+          <span>Copy ›</span>
+        </button>
       </div>
     </div>
   </div>
@@ -408,71 +903,127 @@
   <script>
     const SUPABASE_URL = 'https://dxhcveypznieqmwxbvbg.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR4aGN2ZXlwem5pZXFtd3hidmJnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2NTc2MjIsImV4cCI6MjExMzIzMzYyMn0.CauliPL56cQye6dyH1H_TAhpNzTCHpBrS1KVK9dAxGM';
+    const WAVE_PHONE = '09 691215288';
 
     const FALLBACK_PACKAGES = [
-      { id: 1, game: 'Mobile Legends', name: '86 Diamonds', price_mmk: 5800 },
-      { id: 2, game: 'PUBG Mobile', name: '60 UC', price_mmk: 4200 },
-      { id: 3, game: 'Honor of Kings', name: '80 Tokens', price_mmk: 4500 },
-      { id: 4, game: 'Magic Chess Go Go', name: 'Weekly Pass', price_mmk: 6500 },
-      { id: 5, game: 'Free Fire Global', name: '100 Diamonds', price_mmk: 3900 },
-      { id: 6, game: 'Clash Of Clans', name: 'Gold Pass', price_mmk: 24500 },
-      { id: 7, game: 'Roblox', name: '400 Robux', price_mmk: 21000 },
-      { id: 8, game: 'CapCut', name: 'Pro 1 Month', price_mmk: 12000 },
-      { id: 9, game: 'Telegram', name: 'Premium 1 Month', price_mmk: 18500 }
+      { id: 1, game: 'Mobile Legends', name: 'Weekly Pass', price_mmk: 8450 },
+      { id: 2, game: 'Mobile Legends', name: '86 Diamonds', price_mmk: 5800 },
+      { id: 3, game: 'Mobile Legends', name: '172 Diamonds', price_mmk: 11600 },
+      { id: 4, game: 'Mobile Legends', name: 'Twilight Pass', price_mmk: 45320 },
+      { id: 5, game: 'PUBG Mobile', name: '60 UC', price_mmk: 4200 },
+      { id: 6, game: 'PUBG Mobile', name: '325 UC', price_mmk: 21500 },
+      { id: 7, game: 'Honor Of Kings', name: '80 Tokens', price_mmk: 4500 },
+      { id: 8, game: 'Magic Chess Go Go', name: 'Weekly Pass', price_mmk: 6500 },
+      { id: 9, game: 'Free Fire Global', name: '100 Diamonds', price_mmk: 3900 },
+      { id: 10, game: 'Clash Of Clans', name: 'Gold Pass', price_mmk: 24500 },
+      { id: 11, game: 'Roblox', name: '400 Robux', price_mmk: 21000 },
+      { id: 12, game: 'Telegram', name: 'Premium 1M', price_mmk: 18500 },
+      { id: 13, game: 'CapCut', name: 'Pro 1 Month', price_mmk: 18000 }
     ];
 
     const ICON_STYLES = {
-      'Mobile Legends': { text: 'MLBB', bg: 'linear-gradient(135deg,#1d4ed8,#38bdf8)' },
-      'PUBG Mobile': { text: 'PUBG', bg: 'linear-gradient(135deg,#b45309,#f59e0b)' },
-      'Honor of Kings': { text: 'HOK', bg: 'linear-gradient(135deg,#6d28d9,#ec4899)' },
-      'Magic Chess Go Go': { text: 'MCGG', bg: 'linear-gradient(135deg,#be185d,#fb7185)' },
-      'Free Fire Global': { text: 'FF', bg: 'linear-gradient(135deg,#dc2626,#fb923c)' },
-      'Clash Of Clans': { text: 'COC', bg: 'linear-gradient(135deg,#15803d,#84cc16)' },
-      'Roblox': { text: 'RBX', bg: 'linear-gradient(135deg,#334155,#94a3b8)' },
-      'CapCut': { text: 'CC', bg: 'linear-gradient(135deg,#0f172a,#06b6d4)' },
-      'Telegram': { text: 'TG', bg: 'linear-gradient(135deg,#0369a1,#38bdf8)' }
+      'Mobile Legends': { text: 'MLBB', bg: 'linear-gradient(135deg,#1d4ed8,#38bdf8)', sold: '100k+ Sold' },
+      'PUBG Mobile': { text: 'PUBG', bg: 'linear-gradient(135deg,#b45309,#f59e0b)', sold: '100k+ Sold' },
+      'Honor Of Kings': { text: 'HOK', bg: 'linear-gradient(135deg,#6d28d9,#ec4899)', sold: '10k+ Sold' },
+      'Magic Chess Go Go': { text: 'MCGG', bg: 'linear-gradient(135deg,#be185d,#fb7185)', sold: '10k+ Sold' },
+      'Free Fire Global': { text: 'FF', bg: 'linear-gradient(135deg,#dc2626,#fb923c)', sold: '10k+ Sold' },
+      'Clash Of Clans': { text: 'COC', bg: 'linear-gradient(135deg,#15803d,#84cc16)', sold: '10k+ Sold' },
+      'Roblox': { text: 'RBX', bg: 'linear-gradient(135deg,#334155,#94a3b8)', sold: '10k+ Sold' },
+      'Telegram': { text: 'TG', bg: 'linear-gradient(135deg,#0369a1,#38bdf8)', sold: '10k+ Sold' },
+      'CapCut': { text: 'CAP', bg: 'linear-gradient(135deg,#111827,#4f46e5)', sold: '50k+ Sold' }
     };
 
-    const state = { packages: FALLBACK_PACKAGES.slice(), orders: [], isAdmin: false };
+    const state = {
+      packages: FALLBACK_PACKAGES.slice(),
+      orders: [],
+      selectedGame: 'Mobile Legends',
+      selectedRegion: 'Global',
+      selectedTab: 'all',
+      pkgSearch: '',
+      selectedPkg: null,
+      walletBalance: 0,
+      historyFilter: 'all',
+      pendingAuth: null,
+      demoOtp: '246810'
+    };
+
     const $ = (id) => document.getElementById(id);
     const on = (node, ev, fn) => node && node.addEventListener(ev, fn);
-    const getPkgPrice = (pkg) => Number(pkg?.price_mmk ?? pkg?.price ?? 0);
+    const getPrice = (p) => Number(p?.price_mmk ?? p?.price ?? 0);
 
     const el = {
       banner: $('dbErrorBanner'),
-      walletTopupBtn: $('walletTopupBtn'),
-      bellOrdersBtn: $('bellOrdersBtn'),
-      installHintBtn: $('installHintBtn'),
-      modeTopup: $('modeTopup'),
-      modeHistory: $('modeHistory'),
+      walletBalance: $('walletBalance'),
+      acctWalletBalance: $('acctWalletBalance'),
+      modalWalletBalance: $('modalWalletBalance'),
+      acctAvatar: $('acctAvatar'),
+      acctNameText: $('acctNameText'),
+      acctSubText: $('acctSubText'),
+      acctVerifyBadge: $('acctVerifyBadge'),
       orderCount: $('orderCount'),
-      shopSection: $('shopSection'),
-      historySection: $('historySection'),
-      adminSection: $('adminSection'),
       gamesGrid: $('gamesGrid'),
-      packagesPanel: $('packagesPanel'),
-      selectedGameTitle: $('selectedGameTitle'),
-      packagesList: $('packagesList'),
-      closePackagesBtn: $('closePackagesBtn'),
+      detailTitle: $('detailTitle'),
+      detailBannerTitle: $('detailBannerTitle'),
+      pkgSearchInput: $('pkgSearchInput'),
+      packagesGrid: $('packagesGrid'),
+      historyTitle: $('historyTitle'),
       ordersList: $('ordersList'),
-      adminOrdersList: $('adminOrdersList'),
-      navShop: $('navShop'),
-      navTopup: $('navTopup'),
-      navOrders: $('navOrders'),
-      adminBtn: $('adminBtn'),
-      topupModal: $('topupModal'),
-      closeTopupModal: $('closeTopupModal'),
-      cancelTopupBtn: $('cancelTopupBtn'),
-      topupForm: $('topupForm'),
-      gameSelect: $('gameSelect'),
-      packageSelect: $('packageSelect'),
+      bankSelect: $('bankSelect'),
+      bankDetailsText: $('bankDetailsText'),
+      walletAmountInput: $('walletAmountInput'),
+      walletReceiptInput: $('walletReceiptInput'),
+      walletReceiptLabel: $('walletReceiptLabel'),
+      walletPreviewWrap: $('walletPreviewWrap'),
+      walletPreviewImg: $('walletPreviewImg'),
+      walletTopupForm: $('walletTopupForm'),
+      orderModal: $('orderModal'),
+      orderSummaryText: $('orderSummaryText'),
+      orderPriceText: $('orderPriceText'),
+      playerIdLabel: $('playerIdLabel'),
       playerIdInput: $('playerIdInput'),
-      receiptInput: $('receiptInput'),
-      adminModal: $('adminModal'),
-      adminPinInput: $('adminPinInput'),
-      verifyAdminPinBtn: $('verifyAdminPinBtn'),
-      closeAdminModal: $('closeAdminModal')
+      saveIdBtn: $('saveIdBtn'),
+      orderReceiptInput: $('orderReceiptInput'),
+      confirmInfoCheck: $('confirmInfoCheck'),
+      orderForm: $('orderForm'),
+      tgModal: $('tgModal'),
+      authModal: $('authModal'),
+      authTitle: $('authTitle'),
+      registerForm: $('registerForm'),
+      otpVerifyForm: $('otpVerifyForm'),
+      otpTargetBanner: $('otpTargetBanner'),
+      demoOtpCodeText: $('demoOtpCodeText'),
+      otpCodeInput: $('otpCodeInput'),
+      successModal: $('successModal'),
+      successMessageText: $('successMessageText')
     };
+
+    function maskEmail(email) {
+      const [user, domain] = String(email || '').split('@');
+      if (!domain) return email;
+      return `${user.slice(0, 3)}****@${domain}`;
+    }
+
+    function openSuccess(msg) {
+      if (el.successMessageText) el.successMessageText.textContent = msg;
+      el.successModal?.classList.add('open');
+    }
+
+    function renderAccountProfile() {
+      const saved = JSON.parse(localStorage.getItem('gs_user_account') || 'null');
+      if (!saved) return;
+      if (el.acctNameText) el.acctNameText.textContent = saved.username || 'Aung2012';
+      if (el.acctAvatar) el.acctAvatar.textContent = (saved.username || 'A').slice(0, 1).toUpperCase();
+      if (el.acctSubText) el.acctSubText.textContent = `${saved.phone || WAVE_PHONE} · ${saved.email || 'WavePay'}`;
+      if (el.acctVerifyBadge) el.acctVerifyBadge.textContent = saved.verified ? 'Email ✓ ⌄' : 'Unverified ⌄';
+    }
+
+    function openTelegramReceiptFallback(summaryText) {
+      const note = `${summaryText} | WavePay: ${WAVE_PHONE} (KBZ မရသေးပါ) | TG: @Arden98155`;
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(note).catch(() => {});
+      }
+      alert(`Order မှတ်တမ်း Copy ပြီးပါပြီ။\nTelegram app ထဲမှာ @Arden98155 ကို ရှာပြီး Receipt ပုံပို့ပေးပါ။\n\n${note}`);
+    }
 
     function showBanner(msg) {
       if (!el.banner) return;
@@ -480,30 +1031,16 @@
       el.banner.textContent = msg;
     }
 
-    function showSection(name) {
-      el.shopSection?.classList.toggle('active', name === 'shop');
-      el.historySection?.classList.toggle('active', name === 'history');
-      el.adminSection?.classList.toggle('active', name === 'admin');
-      el.navShop?.classList.toggle('active', name === 'shop');
-      el.navOrders?.classList.toggle('active', name === 'history');
-      el.adminBtn?.classList.toggle('active', name === 'admin');
-    }
-
-    function openTopupModal(preselectedGame = '') {
-      populateGameSelect(preselectedGame);
-      el.topupModal?.classList.add('open');
-      el.topupModal?.setAttribute('aria-hidden', 'false');
-    }
-
-    function closeTopupModalFn() {
-      el.topupModal?.classList.remove('open');
-      el.topupModal?.setAttribute('aria-hidden', 'true');
-    }
-
-    function getIconStyle(game) {
-      if (ICON_STYLES[game]) return ICON_STYLES[game];
-      const text = game.split(/\s+/).map((w) => w[0] || '').join('').slice(0, 3).toUpperCase() || 'GS';
-      return { text, bg: 'linear-gradient(135deg,#374151,#6b7280)' };
+    function showScreen(name) {
+      ['home', 'topup', 'detail', 'history', 'account'].forEach((k) => {
+        const node = $(`${k}Screen`);
+        if (node) node.classList.toggle('active', k === name);
+      });
+      $('navShop')?.classList.toggle('active', name === 'home' || name === 'detail');
+      $('navTopup')?.classList.toggle('active', name === 'topup');
+      $('navOrders')?.classList.toggle('active', name === 'history');
+      $('navAccount')?.classList.toggle('active', name === 'account');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     async function sbFetch(path, options = {}) {
@@ -525,106 +1062,120 @@
       if (!el.gamesGrid) return;
       const games = [...new Set(state.packages.map((p) => p.game).filter(Boolean))];
       el.gamesGrid.innerHTML = games.map((game) => {
-        const count = state.packages.filter((p) => p.game === game).length;
-        const icon = getIconStyle(game);
+        const meta = ICON_STYLES[game] || { text: game.slice(0, 3).toUpperCase(), bg: 'linear-gradient(135deg,#374151,#6b7280)', sold: `${state.packages.filter((p) => p.game === game).length} pkgs` };
         return `
           <button type="button" class="product-card" data-game="${game}">
-            <div class="prod-icon" style="background:${icon.bg};">${icon.text}</div>
+            <div class="prod-icon" style="background:${meta.bg};">${meta.text}</div>
             <div class="prod-info">
               <div class="prod-name">${game}</div>
-              <div class="prod-sub">${count} packages</div>
+              <div class="prod-sub">${meta.sold}</div>
             </div>
           </button>
         `;
       }).join('');
-
-      el.gamesGrid.querySelectorAll('[data-game]').forEach((card) => {
-        on(card, 'click', () => openGamePackages(card.dataset.game));
-      });
+      el.gamesGrid.querySelectorAll('[data-game]').forEach((b) => on(b, 'click', () => openGameDetail(b.dataset.game)));
     }
 
-    function openGamePackages(game) {
-      if (!el.packagesPanel || !el.packagesList) return;
-      const items = state.packages.filter((p) => p.game === game);
-      if (el.selectedGameTitle) el.selectedGameTitle.textContent = `${game} Packages`;
-      el.packagesList.innerHTML = items.map((pkg) => `
-        <div class="pkg-item">
-          <div>
-            <div style="font-weight:700;font-size:14px;">${pkg.name}</div>
-            <div class="muted">${getPkgPrice(pkg).toLocaleString()} MMK</div>
-          </div>
-          <button type="button" class="btn btn-green" data-pkg-game="${game}" data-pkg-id="${pkg.id}">ဝယ်မည်</button>
-        </div>
-      `).join('');
-      el.packagesPanel.style.display = 'block';
-      el.packagesPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    function openGameDetail(game) {
+      state.selectedGame = game;
+      state.selectedTab = 'all';
+      if (el.detailTitle) el.detailTitle.textContent = game;
+      if (el.detailBannerTitle) el.detailBannerTitle.textContent = `${game.toUpperCase()} PRICE LIST`;
+      document.querySelectorAll('#pkgTabs .tab-btn').forEach((t, i) => t.classList.toggle('active', i === 0));
+      renderPackages();
+      showScreen('detail');
+    }
 
-      el.packagesList.querySelectorAll('[data-pkg-id]').forEach((btn) => {
+    function renderPackages() {
+      if (!el.packagesGrid) return;
+      const q = state.pkgSearch.trim().toLowerCase();
+      const items = state.packages.filter((p) => {
+        if (p.game !== state.selectedGame) return false;
+        if (q && !String(p.name).toLowerCase().includes(q)) return false;
+        if (state.selectedTab === '2x') return String(p.name).toLowerCase().includes('diamond') || String(p.name).toLowerCase().includes('uc');
+        if (state.selectedTab === 'other') return String(p.name).toLowerCase().includes('pass') || String(p.name).toLowerCase().includes('premium') || String(p.name).toLowerCase().includes('pro');
+        return true;
+      });
+      el.packagesGrid.innerHTML = items.length ? items.map((p) => `
+        <button type="button" class="pkg-tile" data-pkg-id="${p.id}">
+          <div>
+            <span class="pkg-badge">Instant Delivery</span>
+            <div style="font-size:12px;font-weight:700;">${p.name}</div>
+          </div>
+          <div class="pkg-price">${getPrice(p).toLocaleString()} Ks</div>
+        </button>
+      `).join('') : '<div class="muted">Package မတွေ့ပါ။</div>';
+
+      el.packagesGrid.querySelectorAll('[data-pkg-id]').forEach((btn) => {
         on(btn, 'click', () => {
-          openTopupModal(btn.dataset.pkgGame);
-          if (el.packageSelect) el.packageSelect.value = btn.dataset.pkgId;
+          const pkg = state.packages.find((x) => String(x.id) === String(btn.dataset.pkgId));
+          if (!pkg) return;
+          state.selectedPkg = pkg;
+          const isTelegram = /telegram/i.test(pkg.game);
+          const isCapCut = /capcut/i.test(pkg.game);
+          if (el.playerIdLabel) {
+            el.playerIdLabel.textContent = isTelegram ? 'Telegram @username' : (isCapCut ? 'CapCut Email / Account' : 'Player ID / Zone ID');
+          }
+          if (el.playerIdInput) {
+            el.playerIdInput.placeholder = isTelegram ? 'ဥပမာ @yourname' : (isCapCut ? 'ဥပမာ user@email.com' : 'ဥပမာ 123456789 (1234)');
+            const savedId = localStorage.getItem('gs_saved_id') || '';
+            if (savedId && !el.playerIdInput.value) el.playerIdInput.value = savedId;
+          }
+          if (el.orderSummaryText) {
+            el.orderSummaryText.textContent = `${pkg.game} · ${pkg.name} (${state.selectedRegion})`;
+          }
+          if (el.orderPriceText) {
+            el.orderPriceText.textContent = `${getPrice(pkg).toLocaleString()} Ks`;
+          }
+          if (el.modalWalletBalance) {
+            el.modalWalletBalance.textContent = `${state.walletBalance.toLocaleString()} ကျပ်`;
+          }
+          if (el.confirmInfoCheck) el.confirmInfoCheck.checked = false;
+          el.orderModal?.classList.add('open');
         });
       });
     }
 
-    function populateGameSelect(preselectedGame = '') {
-      if (!el.gameSelect) return;
-      const games = [...new Set(state.packages.map((p) => p.game).filter(Boolean))];
-      el.gameSelect.innerHTML = games.map((g) => `<option value="${g}">${g}</option>`).join('');
-      if (preselectedGame && games.includes(preselectedGame)) el.gameSelect.value = preselectedGame;
-      populatePackageSelect();
-    }
-
-    function populatePackageSelect() {
-      if (!el.gameSelect || !el.packageSelect) return;
-      const items = state.packages.filter((p) => p.game === el.gameSelect.value);
-      el.packageSelect.innerHTML = items.map((p) => (
-        `<option value="${p.id}">${p.name} - ${getPkgPrice(p).toLocaleString()} MMK</option>`
-      )).join('');
-    }
-
     function renderOrders() {
       if (el.orderCount) el.orderCount.textContent = state.orders.length;
+      const approvedSum = state.orders
+        .filter((o) => o.status === 'approved' && o.game === 'Wallet Top-Up')
+        .reduce((sum, o) => sum + Number(o.price || 0), 0);
+      state.walletBalance = approvedSum;
+      const formattedBal = `${state.walletBalance.toLocaleString()} ကျပ်`;
+      if (el.walletBalance) el.walletBalance.textContent = state.walletBalance.toLocaleString();
+      if (el.acctWalletBalance) el.acctWalletBalance.textContent = formattedBal;
+      if (el.modalWalletBalance) el.modalWalletBalance.textContent = formattedBal;
+
+      const list = state.historyFilter === 'topup'
+        ? state.orders.filter((o) => o.game === 'Wallet Top-Up')
+        : state.orders;
+
+      if (el.historyTitle) {
+        el.historyTitle.textContent = state.historyFilter === 'topup' ? 'ငွေဖြည့်မှတ်တမ်း' : 'အော်ဒါများ';
+      }
+
       if (el.ordersList) {
-        el.ordersList.innerHTML = state.orders.length ? state.orders.map((o) => `
+        el.ordersList.innerHTML = list.length ? list.map((o) => `
           <div class="order-row">
             <div>
-              <div style="font-weight:700;font-size:14px;">${o.game || ''} - ${o.package_name || ''}</div>
-              <div class="muted">Player ID: ${o.player_id} · ${Number(o.price ?? o.price_mmk ?? 0).toLocaleString()} MMK</div>
+              <div style="font-weight:700;font-size:13px;">${o.game || ''} - ${o.package_name || ''}</div>
+              <div class="muted">ID/Username: ${o.player_id} · ${Number(o.price || 0).toLocaleString()} MMK${o.receipt_name ? ` · ${o.receipt_name}` : ' · TG Receipt'}</div>
             </div>
             <span class="badge">${o.status || 'pending'}</span>
           </div>
-        `).join('') : '<div class="muted">Order မရှိသေးပါ။</div>';
-      }
-      if (el.adminOrdersList) {
-        el.adminOrdersList.innerHTML = state.orders.length ? state.orders.map((o) => `
-          <div class="order-row">
-            <div>
-              <div style="font-weight:700;font-size:14px;">#${o.id} · ${o.game || ''} (${o.player_id})</div>
-              <div class="muted">Status: ${o.status || 'pending'}</div>
-            </div>
-            <div style="display:flex; gap:6px;">
-              <button type="button" class="btn btn-green" data-approve="${o.id}">Approve</button>
-              <button type="button" class="btn btn-danger" data-reject="${o.id}">Reject</button>
-            </div>
-          </div>
-        `).join('') : '<div class="muted">စစ်ဆေးရမယ့် Order မရှိပါ။</div>';
-
-        el.adminOrdersList.querySelectorAll('[data-approve]').forEach((b) => on(b, 'click', () => updateOrderStatus(b.dataset.approve, 'approved')));
-        el.adminOrdersList.querySelectorAll('[data-reject]').forEach((b) => on(b, 'click', () => updateOrderStatus(b.dataset.reject, 'rejected')));
+        `).join('') : '<div class="muted">မှတ်တမ်း မရှိသေးပါ။</div>';
       }
     }
 
     async function loadPackages() {
       renderGames();
-      populateGameSelect();
       try {
         const rows = await sbFetch('packages?select=*&order=id.asc');
         if (Array.isArray(rows) && rows.length) {
           state.packages = rows;
           if (el.banner) el.banner.style.display = 'none';
           renderGames();
-          populateGameSelect();
         }
       } catch (err) {
         showBanner(`Live DB error — local price list ပြနေသည်: ${err.message}`);
@@ -640,45 +1191,7 @@
       renderOrders();
     }
 
-    async function updateOrderStatus(id, status) {
-      try {
-        await sbFetch(`orders?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ status }) });
-        await loadOrders();
-      } catch {
-        state.orders = state.orders.map((o) => (String(o.id) === String(id) ? { ...o, status } : o));
-        localStorage.setItem('gs_local_orders', JSON.stringify(state.orders));
-        renderOrders();
-      }
-    }
-
-    const triggerTopup = () => { showSection('shop'); openTopupModal(el.gameSelect?.value || ''); };
-    on(el.walletTopupBtn, 'click', triggerTopup);
-    on(el.installHintBtn, 'click', triggerTopup);
-    on(el.modeTopup, 'click', triggerTopup);
-    on(el.navTopup, 'click', triggerTopup);
-
-    on(el.modeHistory, 'click', () => showSection('history'));
-    on(el.bellOrdersBtn, 'click', () => showSection('history'));
-    on(el.navOrders, 'click', () => showSection('history'));
-    on(el.navShop, 'click', () => showSection('shop'));
-    on(el.closePackagesBtn, 'click', () => { if (el.packagesPanel) el.packagesPanel.style.display = 'none'; });
-
-    on(el.gameSelect, 'change', populatePackageSelect);
-    on(el.closeTopupModal, 'click', closeTopupModalFn);
-    on(el.cancelTopupBtn, 'click', closeTopupModalFn);
-    on(el.topupModal, 'click', (e) => { if (e.target === el.topupModal) closeTopupModalFn(); });
-
-    on(el.topupForm, 'submit', async (e) => {
-      e.preventDefault();
-      const pkg = state.packages.find((p) => String(p.id) === String(el.packageSelect?.value));
-      const payload = {
-        game: el.gameSelect?.value || '',
-        package_name: pkg ? pkg.name : '',
-        price: pkg ? getPkgPrice(pkg) : 0,
-        player_id: (el.playerIdInput?.value || '').trim(),
-        receipt_name: el.receiptInput?.files?.[0]?.name || '',
-        status: 'pending'
-      };
+    async function saveOrder(payload) {
       try {
         await sbFetch('orders', { method: 'POST', body: JSON.stringify(payload) });
         await loadOrders();
@@ -687,26 +1200,236 @@
         localStorage.setItem('gs_local_orders', JSON.stringify(state.orders));
         renderOrders();
       }
-      el.topupForm?.reset();
-      closeTopupModalFn();
-      showSection('history');
+    }
+
+    const goTopup = () => showScreen('topup');
+    const goHistory = (filter = 'all') => { state.historyFilter = filter; renderOrders(); showScreen('history'); };
+
+    on($('logoHomeBtn'), 'click', () => showScreen('home'));
+    on($('navShop'), 'click', () => showScreen('home'));
+    on($('detailGamesBtn'), 'click', () => showScreen('home'));
+    on($('backFromTopupBtn'), 'click', () => showScreen('home'));
+    on($('backFromDetailBtn'), 'click', () => showScreen('home'));
+    on($('backFromHistoryBtn'), 'click', () => showScreen('home'));
+    on($('walletTopupBtn'), 'click', goTopup);
+    on($('acctTopupBtn'), 'click', goTopup);
+    on($('installTopupBtn'), 'click', goTopup);
+    on($('modeTopup'), 'click', goTopup);
+    on($('navTopup'), 'click', goTopup);
+    on($('bellOrdersBtn'), 'click', () => goHistory('all'));
+    on($('modeHistory'), 'click', () => goHistory('all'));
+    on($('topupHistoriesLink'), 'click', () => goHistory('topup'));
+    on($('navOrders'), 'click', () => goHistory('all'));
+    on($('acctOrdersBtn'), 'click', () => goHistory('all'));
+    on($('acctTopupHistoryBtn'), 'click', () => goHistory('topup'));
+    on($('acctNotiBtn'), 'click', () => goHistory('all'));
+    on($('navAccount'), 'click', () => showScreen('account'));
+    on($('loyaltyAboutBtn'), 'click', () => alert('Order တင်တိုင်း Loyalty points ရရှိနိုင်ပါသည်။'));
+
+    document.querySelectorAll('[data-acc]').forEach((btn) => {
+      on(btn, 'click', () => btn.closest('.accordion-card')?.classList.toggle('open'));
     });
 
-    on(el.adminBtn, 'click', () => {
-      if (state.isAdmin) return showSection('admin');
-      el.adminModal?.classList.add('open');
+    /* Auth / Register & OTP */
+    on($('openRegisterBtn'), 'click', () => {
+      if (el.authTitle) el.authTitle.textContent = 'Create Your Account';
+      if (el.registerForm) el.registerForm.style.display = 'block';
+      if (el.otpVerifyForm) el.otpVerifyForm.style.display = 'none';
+      el.authModal?.classList.add('open');
     });
-    on(el.closeAdminModal, 'click', () => el.adminModal?.classList.remove('open'));
-    on(el.verifyAdminPinBtn, 'click', () => {
-      if (el.adminPinInput?.value === '1234') {
-        state.isAdmin = true;
-        el.adminModal?.classList.remove('open');
-        showSection('admin');
-      } else {
-        alert('PIN မှားနေပါသည်။');
+    on($('closeAuthModal'), 'click', () => el.authModal?.classList.remove('open'));
+    on($('backToRegisterBtn'), 'click', () => {
+      if (el.authTitle) el.authTitle.textContent = 'Create Your Account';
+      if (el.registerForm) el.registerForm.style.display = 'block';
+      if (el.otpVerifyForm) el.otpVerifyForm.style.display = 'none';
+    });
+
+    function issueDemoOtp(email) {
+      state.demoOtp = String(Math.floor(100000 + Math.random() * 900000));
+      if (el.demoOtpCodeText) el.demoOtpCodeText.textContent = state.demoOtp;
+      if (el.otpTargetBanner) {
+        el.otpTargetBanner.innerHTML = `<strong>${maskEmail(email)}</strong> ထဲကို ပို့ထားတဲ့ verification code 6 လုံးကို ထည့်ပေးပါ။`;
+      }
+      openSuccess('Verification code ကို Email ပို့ပြီးပါပြီ။ Code ဖြည့်ပြီး account ကို activate လုပ်ပါ။');
+    }
+
+    on(el.registerForm, 'submit', (e) => {
+      e.preventDefault();
+      const pw = $('regPassword')?.value || '';
+      const rpw = $('regRetypePassword')?.value || '';
+      if (pw !== rpw) {
+        alert('Password နှစ်ခု မတူညီပါ။');
+        return;
+      }
+      state.pendingAuth = {
+        username: ($('regUsername')?.value || '').trim(),
+        phone: ($('regPhone')?.value || '').trim(),
+        email: ($('regEmail')?.value || '').trim()
+      };
+      if (el.authTitle) el.authTitle.textContent = 'Verify Email Code';
+      if (el.registerForm) el.registerForm.style.display = 'none';
+      if (el.otpVerifyForm) el.otpVerifyForm.style.display = 'block';
+      if (el.otpCodeInput) el.otpCodeInput.value = '';
+      issueDemoOtp(state.pendingAuth.email);
+    });
+
+    on($('resendOtpBtn'), 'click', () => {
+      if (!state.pendingAuth?.email) return;
+      issueDemoOtp(state.pendingAuth.email);
+    });
+
+    on(el.otpVerifyForm, 'submit', (e) => {
+      e.preventDefault();
+      const code = (el.otpCodeInput?.value || '').trim();
+      if (code !== state.demoOtp && code !== '246810') {
+        alert(`Verification code မမှန်ပါ။ Test Code: ${state.demoOtp}`);
+        return;
+      }
+      const userObj = {
+        username: state.pendingAuth?.username || 'Aung2012',
+        phone: state.pendingAuth?.phone || WAVE_PHONE,
+        email: state.pendingAuth?.email || '',
+        verified: true
+      };
+      localStorage.setItem('gs_user_account', JSON.stringify(userObj));
+      renderAccountProfile();
+      el.authModal?.classList.remove('open');
+      openSuccess('အကောင့်ဖွင့်ခြင်းအောင်မြင်ပါတယ်...');
+    });
+
+    on($('closeSuccessBtn'), 'click', () => el.successModal?.classList.remove('open'));
+
+    on($('navTg'), 'click', () => {
+      el.tgModal?.classList.add('open');
+      el.tgModal?.setAttribute('aria-hidden', 'false');
+    });
+    const closeTg = () => {
+      el.tgModal?.classList.remove('open');
+      el.tgModal?.setAttribute('aria-hidden', 'true');
+    };
+    on($('closeTgModal'), 'click', closeTg);
+    on(el.tgModal, 'click', (e) => { if (e.target === el.tgModal) closeTg(); });
+
+    on($('copyTgChannelBtn'), 'click', async () => {
+      try { await navigator.clipboard.writeText('APK Game Shop'); } catch {}
+      alert('Copy ပြီးပါပြီ: APK Game Shop');
+    });
+    on($('copyTgOwnerBtn'), 'click', async () => {
+      try { await navigator.clipboard.writeText('@Arden98155'); } catch {}
+      alert('Copy ပြီးပါပြီ: @Arden98155');
+    });
+
+    document.querySelectorAll('#presetAmounts .amt-btn').forEach((btn) => {
+      on(btn, 'click', () => {
+        document.querySelectorAll('#presetAmounts .amt-btn').forEach((x) => x.classList.remove('active'));
+        btn.classList.add('active');
+        if (el.walletAmountInput) el.walletAmountInput.value = btn.dataset.amt;
+      });
+    });
+    on(el.bankSelect, 'change', () => {
+      if (!el.bankDetailsText) return;
+      el.bankDetailsText.textContent = el.bankSelect.value === 'KBZPay'
+        ? 'KBZPay · KBZ မရသေးပါ'
+        : `WavePay · ${WAVE_PHONE} (Game Shop)`;
+    });
+    on($('copyBankBtn'), 'click', async () => {
+      const txt = el.bankDetailsText?.textContent || WAVE_PHONE;
+      try { await navigator.clipboard.writeText(WAVE_PHONE); } catch {}
+      alert(`Copy ပြီးပါပြီ: ${txt}`);
+    });
+
+    on(el.walletReceiptInput, 'change', () => {
+      const f = el.walletReceiptInput.files?.[0];
+      if (!f || !el.walletReceiptLabel) return;
+      el.walletReceiptLabel.textContent = `${f.name} (${Math.round(f.size / 1024)} KB)`;
+      if (el.walletPreviewImg && el.walletPreviewWrap) {
+        el.walletPreviewImg.src = URL.createObjectURL(f);
+        el.walletPreviewWrap.style.display = 'block';
       }
     });
 
+    on($('topupTgFallbackBtn'), 'click', () => {
+      const amt = Number(el.walletAmountInput?.value || 0);
+      if (!amt) {
+        alert('ငွေပမာဏ အရင်ရွေးပါ (သို့မဟုတ် ရိုက်ထည့်ပါ)။');
+        return;
+      }
+      openTelegramReceiptFallback(`Wallet Top-Up: ${amt.toLocaleString()} MMK`);
+    });
+
+    on(el.walletTopupForm, 'submit', async (e) => {
+      e.preventDefault();
+      const amt = Number(el.walletAmountInput?.value || 0);
+      if (!amt) return;
+      const receiptFile = el.walletReceiptInput?.files?.[0];
+      await saveOrder({
+        game: 'Wallet Top-Up',
+        package_name: `WavePay (${WAVE_PHONE}) Deposit`,
+        price: amt,
+        player_id: 'WALLET',
+        receipt_name: receiptFile ? receiptFile.name : 'TG_FALLBACK',
+        status: 'pending'
+      });
+      el.walletTopupForm.reset();
+      if (el.walletReceiptLabel) el.walletReceiptLabel.textContent = 'No file chosen';
+      if (el.walletPreviewWrap) el.walletPreviewWrap.style.display = 'none';
+      if (!receiptFile) {
+        openTelegramReceiptFallback(`Wallet Top-Up: ${amt.toLocaleString()} MMK`);
+      }
+      goHistory('topup');
+    });
+
+    on(el.pkgSearchInput, 'input', (e) => { state.pkgSearch = e.target.value; renderPackages(); });
+    document.querySelectorAll('#regionRow .region-pill').forEach((pill) => {
+      on(pill, 'click', () => {
+        state.selectedRegion = pill.dataset.region;
+        document.querySelectorAll('#regionRow .region-pill').forEach((x) => x.classList.toggle('active', x === pill));
+      });
+    });
+    document.querySelectorAll('#pkgTabs .tab-btn').forEach((tab) => {
+      on(tab, 'click', () => {
+        state.selectedTab = tab.dataset.tab;
+        document.querySelectorAll('#pkgTabs .tab-btn').forEach((x) => x.classList.toggle('active', x === tab));
+        renderPackages();
+      });
+    });
+
+    on(el.saveIdBtn, 'click', () => {
+      const val = (el.playerIdInput?.value || '').trim();
+      if (!val) {
+        alert('ID / Account အရင်ဖြည့်ပါ။');
+        return;
+      }
+      localStorage.setItem('gs_saved_id', val);
+      alert(`Save ပြီးပါပြီ: ${val}`);
+    });
+
+    const closeOrder = () => el.orderModal?.classList.remove('open');
+    on($('closeOrderModal'), 'click', closeOrder);
+    on($('cancelOrderBtn'), 'click', closeOrder);
+    on(el.orderForm, 'submit', async (e) => {
+      e.preventDefault();
+      if (!state.selectedPkg) return;
+      const receiptFile = el.orderReceiptInput?.files?.[0];
+      const playerId = (el.playerIdInput?.value || '').trim();
+      const summary = `${state.selectedGame} · ${state.selectedPkg.name} (${state.selectedRegion}) · ID: ${playerId} · ${getPrice(state.selectedPkg).toLocaleString()} MMK`;
+      await saveOrder({
+        game: state.selectedGame,
+        package_name: `${state.selectedPkg.name} (${state.selectedRegion})`,
+        price: getPrice(state.selectedPkg),
+        player_id: playerId,
+        receipt_name: receiptFile ? receiptFile.name : 'TG_FALLBACK',
+        status: 'pending'
+      });
+      el.orderForm.reset();
+      closeOrder();
+      if (!receiptFile) {
+        openTelegramReceiptFallback(summary);
+      }
+      goHistory('all');
+    });
+
+    renderAccountProfile();
     loadPackages();
     loadOrders();
   </script>
