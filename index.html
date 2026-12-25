@@ -522,6 +522,13 @@
     }
     .adm-icon-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .adm-icon-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .new-icon-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
     .logo-preview-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
     .logo-preview-box {
       width: 54px; height: 54px; border-radius: 12px; border: 1px solid var(--border);
@@ -885,7 +892,22 @@
       </div>
 
       <div id="admPaneIcons" style="display:none;margin-top:12px;">
-        <div class="muted" style="margin-bottom:8px;">Game icon တွေရဲ့ PFP ကို ပြောင်းနိုင်၊ Reset လုပ်နိုင်၊ ဖျက်/ဝှက်နိုင်ပါတယ်။</div>
+        <div class="new-icon-card">
+          <div style="font-weight:800;font-size:13px;margin-bottom:6px;">+ Game / Category Icon အသစ်ထည့်ရန်</div>
+          <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:8px;">
+            <input id="newIconGameName" type="text" placeholder="Game နာမည် (ဥပမာ Valorant)" />
+            <input id="newIconShortText" type="text" maxlength="5" placeholder="Short (ဥပမာ VAL)" />
+          </div>
+          <div class="logo-preview-row" style="margin-top:8px;">
+            <div class="adm-icon-thumb" id="newIconPreview" style="background:linear-gradient(135deg,#2563eb,#06b6d4);">NEW</div>
+            <input type="file" id="newIconFile" accept="image/*" class="file-sr" />
+            <label for="newIconFile" class="btn btn-blue" style="cursor:pointer;font-size:12px;">PFP ရွေးရန်</label>
+            <button type="button" class="btn btn-green" id="addNewIconBtn" style="font-size:12px;">ထည့်မည်</button>
+          </div>
+          <div id="newIconFileName" class="muted" style="margin-top:4px;"></div>
+        </div>
+
+        <div class="muted" style="margin-bottom:8px;">ရှိပြီးသား Icon တွေရဲ့ PFP ကို ပြောင်းနိုင်၊ Reset လုပ်နိုင်၊ ဖျက်/ဝှက်နိုင်ပါတယ်။</div>
         <div class="card-box" id="admIconsList"></div>
         <button type="button" class="btn btn-gray btn-full" id="admRestoreIconsBtn">↺ Restore Default Icons</button>
       </div>
@@ -927,10 +949,20 @@
       'CapCut': { text: 'CAP', bg: 'linear-gradient(135deg,#111827,#4f46e5)', sold: '50k+ Sold' }
     };
 
+    const safeJson = (key, fallback) => {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    };
+
     const state = {
       packages: FALLBACK_PACKAGES.slice(),
-      hiddenGames: JSON.parse(localStorage.getItem('gs_hidden_games') || '[]'),
-      customIcons: JSON.parse(localStorage.getItem('gs_custom_icons') || '{}'),
+      hiddenGames: safeJson('gs_hidden_games', []),
+      customIcons: safeJson('gs_custom_icons', {}),
+      customGames: safeJson('gs_custom_games', []),
       orders: [],
       selectedGame: 'Mobile Legends',
       selectedRegion: 'Global',
@@ -939,7 +971,8 @@
       selectedPkg: null,
       pendingAuth: null,
       demoOtp: '246810',
-      draftLogo: localStorage.getItem('gs_logo') || ''
+      draftLogo: localStorage.getItem('gs_logo') || '',
+      draftNewIconImg: ''
     };
 
     const $ = (id) => document.getElementById(id);
@@ -993,7 +1026,12 @@
       admNewName: $('admNewName'),
       admNewPrice: $('admNewPrice'),
       admItemsList: $('admItemsList'),
-      admIconsList: $('admIconsList')
+      admIconsList: $('admIconsList'),
+      newIconGameName: $('newIconGameName'),
+      newIconShortText: $('newIconShortText'),
+      newIconPreview: $('newIconPreview'),
+      newIconFile: $('newIconFile'),
+      newIconFileName: $('newIconFileName')
     };
 
     function getAdminPin() { return localStorage.getItem('gs_admin_pin') || '2026'; }
@@ -1013,6 +1051,25 @@
       showToast._timer = setTimeout(() => { t.style.display = 'none'; }, 2600);
     }
 
+    function saveStorage(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+        return true;
+      } catch {
+        showToast('Storage ပြည့်နေသည် — ပုံသေးသေး ရွေးပါ');
+        return false;
+      }
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
     function renderLogo() {
       const saved = localStorage.getItem('gs_logo') || '';
       if (el.logoHomeBtn) {
@@ -1021,6 +1078,31 @@
       if (el.admLogoPreview) {
         el.admLogoPreview.innerHTML = state.draftLogo ? `<img src="${state.draftLogo}" alt="Preview" />` : 'APK';
       }
+    }
+
+    function getGameMeta(game) {
+      if (ICON_STYLES[game]) return ICON_STYLES[game];
+      const custom = state.customGames.find((g) => g.name === game);
+      if (custom) {
+        return {
+          text: (custom.short || game.slice(0, 3)).toUpperCase(),
+          bg: custom.bg || 'linear-gradient(135deg,#2563eb,#7c3aed)',
+          sold: `${state.packages.filter((p) => p.game === game).length} pkgs`
+        };
+      }
+      return {
+        text: game.slice(0, 3).toUpperCase(),
+        bg: 'linear-gradient(135deg,#374151,#6b7280)',
+        sold: `${state.packages.filter((p) => p.game === game).length} pkgs`
+      };
+    }
+
+    function getAllGamesList() {
+      return [...new Set([
+        ...Object.keys(ICON_STYLES),
+        ...state.customGames.map((g) => g.name),
+        ...state.packages.map((p) => p.game).filter(Boolean)
+      ])];
     }
 
     function maskEmail(email) {
@@ -1035,7 +1117,7 @@
     }
 
     function renderAccountProfile() {
-      const saved = JSON.parse(localStorage.getItem('gs_user_account') || 'null');
+      const saved = safeJson('gs_user_account', null);
       if (!saved) return;
       if (el.acctNameText) el.acctNameText.textContent = saved.username || 'Aung2012';
       if (el.acctAvatar) el.acctAvatar.textContent = (saved.username || 'A').slice(0, 1).toUpperCase();
@@ -1075,16 +1157,17 @@
       return res.json();
     }
 
-    function saveLocalPackages() { localStorage.setItem('gs_local_packages', JSON.stringify(state.packages)); }
-    function saveHiddenGames() { localStorage.setItem('gs_hidden_games', JSON.stringify(state.hiddenGames)); }
-    function saveCustomIcons() { localStorage.setItem('gs_custom_icons', JSON.stringify(state.customIcons)); }
+    function saveLocalPackages() { saveStorage('gs_local_packages', state.packages); }
+    function saveHiddenGames() { saveStorage('gs_hidden_games', state.hiddenGames); }
+    function saveCustomIcons() { return saveStorage('gs_custom_icons', state.customIcons); }
+    function saveCustomGames() { return saveStorage('gs_custom_games', state.customGames); }
 
     function renderGames() {
       if (!el.gamesGrid) return;
       const hidden = new Set(state.hiddenGames);
-      const games = [...new Set(state.packages.map((p) => p.game).filter((g) => g && !hidden.has(g)))];
+      const games = getAllGamesList().filter((g) => g && !hidden.has(g));
       el.gamesGrid.innerHTML = games.length ? games.map((game) => {
-        const meta = ICON_STYLES[game] || { text: game.slice(0, 3).toUpperCase(), bg: 'linear-gradient(135deg,#374151,#6b7280)', sold: `${state.packages.filter((p) => p.game === game).length} pkgs` };
+        const meta = getGameMeta(game);
         const customImg = state.customIcons[game];
         const iconHtml = customImg ? `<img src="${customImg}" alt="${game}" />` : meta.text;
         return `
@@ -1096,7 +1179,7 @@
             </div>
           </button>
         `;
-      }).join('') : '<div class="muted">Game icon မရှိပါ။ Admin > Game Icons ထဲမှ ပြန်တင်နိုင်ပါသည်။</div>';
+      }).join('') : '<div class="muted">Game icon မရှိပါ။ Admin > Game Icons ထဲမှ အသစ်ထည့်နိုင်ပါသည်။</div>';
       el.gamesGrid.querySelectorAll('[data-game]').forEach((b) => on(b, 'click', () => openGameDetail(b.dataset.game)));
     }
 
@@ -1168,13 +1251,18 @@
     }
 
     async function loadPackages() {
-      const localRows = JSON.parse(localStorage.getItem('gs_local_packages') || 'null');
+      const localRows = safeJson('gs_local_packages', null);
       if (Array.isArray(localRows) && localRows.length) state.packages = localRows;
       renderGames();
       try {
         const rows = await sbFetch('packages?select=*&order=id.asc');
         if (Array.isArray(rows) && rows.length) {
-          state.packages = rows;
+          const merged = [...rows];
+          const dbGames = new Set(rows.map((r) => r.game));
+          localRows?.forEach((r) => {
+            if (!dbGames.has(r.game) && state.customGames.some((cg) => cg.name === r.game)) merged.push(r);
+          });
+          state.packages = merged;
           saveLocalPackages();
           if (el.banner) el.banner.style.display = 'none';
           renderGames();
@@ -1188,7 +1276,7 @@
       try {
         state.orders = await sbFetch('orders?select=*&order=id.desc');
       } catch {
-        state.orders = JSON.parse(localStorage.getItem('gs_local_orders') || '[]');
+        state.orders = safeJson('gs_local_orders', []);
       }
       renderOrders();
     }
@@ -1199,7 +1287,7 @@
         await loadOrders();
       } catch {
         state.orders.unshift({ id: Date.now(), ...payload });
-        localStorage.setItem('gs_local_orders', JSON.stringify(state.orders));
+        saveStorage('gs_local_orders', state.orders);
         renderOrders();
       }
     }
@@ -1244,7 +1332,7 @@
     }
 
     function fillAdminGameSelect() {
-      const games = [...new Set([...Object.keys(ICON_STYLES), ...state.packages.map((p) => p.game).filter(Boolean)])];
+      const games = getAllGamesList();
       el.admGameSelect.innerHTML = games.map((g) => `<option value="${g}">${g}</option>`).join('');
       el.admGameSelect.value = state.selectedGame || games[0] || 'Mobile Legends';
     }
@@ -1259,22 +1347,47 @@
           <button type="button" class="btn btn-danger" data-del-id="${p.id}">✕</button>
         </div>
       `).join('') : '<div class="muted">Item မရှိသေးပါ။</div>';
+    }
 
-      el.admItemsList.querySelectorAll('[data-edit-id]').forEach((inp) => {
-        on(inp, 'change', () => updatePackagePrice(inp.dataset.editId, Number(inp.value) || 0));
-      });
-      el.admItemsList.querySelectorAll('[data-del-id]').forEach((btn) => {
-        on(btn, 'click', () => deletePackageItem(btn.dataset.del-id));
-      });
+    on(el.admItemsList, 'change', (e) => {
+      const inp = e.target.closest('[data-edit-id]');
+      if (!inp) return;
+      updatePackagePrice(inp.dataset.editId, Number(inp.value) || 0);
+    });
+
+    on(el.admItemsList, 'click', async (e) => {
+      const delBtn = e.target.closest('[data-del-id]');
+      if (!delBtn) return;
+      const id = delBtn.dataset.delId;
+      delBtn.disabled = true;
+      state.packages = state.packages.filter((p) => String(p.id) !== String(id));
+      saveLocalPackages();
+      try {
+        if (!String(id).startsWith('local_')) {
+          await sbFetch(`packages?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+        }
+      } catch (_) {}
+      renderAdminItems();
+      renderGames();
+      renderPackages();
+      showToast('Item ဖျက်ပြီးပါပြီ');
+    });
+
+    function renderNewIconPreview() {
+      if (!el.newIconPreview) return;
+      const shortTxt = (el.newIconShortText?.value || '').trim().toUpperCase() || 'NEW';
+      el.newIconPreview.innerHTML = state.draftNewIconImg
+        ? `<img src="${state.draftNewIconImg}" alt="New Icon" />`
+        : shortTxt;
     }
 
     function renderAdminIcons() {
-      const allGames = [...new Set([...Object.keys(ICON_STYLES), ...state.packages.map((p) => p.game).filter(Boolean)])];
+      const allGames = getAllGamesList();
       const hidden = new Set(state.hiddenGames);
 
       el.admIconsList.innerHTML = allGames.map((g, idx) => {
         const isHidden = hidden.has(g);
-        const meta = ICON_STYLES[g] || { text: g.slice(0, 3).toUpperCase(), bg: 'linear-gradient(135deg,#374151,#6b7280)' };
+        const meta = getGameMeta(g);
         const customImg = state.customIcons[g];
         const thumbHtml = customImg ? `<img src="${customImg}" alt="${g}" />` : meta.text;
         const inputId = `admIconFile_${idx}`;
@@ -1301,19 +1414,16 @@
       }).join('');
 
       el.admIconsList.querySelectorAll('[data-icon-input]').forEach((inp) => {
-        on(inp, 'change', (e) => {
+        on(inp, 'change', async (e) => {
           const f = e.target.files?.[0];
           const g = inp.dataset.iconInput;
           if (!f || !g) return;
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            state.customIcons[g] = ev.target.result;
-            saveCustomIcons();
-            renderAdminIcons();
-            renderGames();
-            showToast(`${g} icon ပြောင်းပြီးပါပြီ ✅`);
-          };
-          reader.readAsDataURL(f);
+          const dataUrl = await readFileAsDataUrl(f);
+          state.customIcons[g] = dataUrl;
+          if (!saveCustomIcons()) { delete state.customIcons[g]; return; }
+          renderAdminIcons();
+          renderGames();
+          showToast(`${g} icon ပြောင်းပြီးပါပြီ ✅`);
         });
       });
 
@@ -1344,12 +1454,65 @@
       });
     }
 
+    on(el.newIconShortText, 'input', renderNewIconPreview);
+    on(el.newIconFile, 'change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      el.newIconFileName.textContent = `✓ ${f.name}`;
+      state.draftNewIconImg = await readFileAsDataUrl(f);
+      renderNewIconPreview();
+    });
+
+    let isAddingIcon = false;
+    on($('addNewIconBtn'), 'click', async () => {
+      if (isAddingIcon) return;
+      isAddingIcon = true;
+      try {
+        const name = (el.newIconGameName?.value || '').trim();
+        const shortTxt = (el.newIconShortText?.value || '').trim().toUpperCase() || name.slice(0, 3).toUpperCase();
+        if (!name) return showToast('Game နာမည် ထည့်ပါ');
+
+        const file = el.newIconFile?.files?.[0];
+        let imgData = state.draftNewIconImg || '';
+        if (file && !imgData) imgData = await readFileAsDataUrl(file);
+
+        if (!ICON_STYLES[name] && !state.customGames.some((g) => g.name === name)) {
+          state.customGames.push({ name, short: shortTxt, bg: 'linear-gradient(135deg,#2563eb,#7c3aed)' });
+          saveCustomGames();
+        }
+        if (imgData) {
+          state.customIcons[name] = imgData;
+          if (!saveCustomIcons()) { delete state.customIcons[name]; return; }
+        }
+        state.hiddenGames = state.hiddenGames.filter((g) => g !== name);
+        saveHiddenGames();
+
+        if (!state.packages.some((p) => p.game === name)) {
+          state.packages.push({ id: `local_${Date.now()}`, game: name, name: 'Starter Pack', price_mmk: 5000 });
+          saveLocalPackages();
+        }
+
+        el.newIconGameName.value = '';
+        el.newIconShortText.value = '';
+        el.newIconFile.value = '';
+        el.newIconFileName.textContent = '';
+        state.draftNewIconImg = '';
+        renderNewIconPreview();
+        renderAdminIcons();
+        fillAdminGameSelect();
+        renderGames();
+        showToast(`${name} icon ထည့်ပြီးပါပြီ ✅`);
+      } finally {
+        isAddingIcon = false;
+      }
+    });
+
     async function addPackageItem() {
       const game = el.admGameSelect.value;
       const name = (el.admNewName.value || '').trim();
       const price = Number(el.admNewPrice.value);
       if (!name) return showToast('Item နာမည် ထည့်ပါ');
-      const newRow = { id: Date.now(), game, name, price_mmk: Number.isFinite(price) ? price : 0 };
+      const newRow = { id: `local_${Date.now()}`, game, name, price_mmk: Number.isFinite(price) ? price : 0 };
       state.packages.push(newRow);
       saveLocalPackages();
       try {
@@ -1368,29 +1531,21 @@
       target.price_mmk = price; target.price = price;
       saveLocalPackages();
       try {
-        await sbFetch(`packages?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ price_mmk: price }) });
+        if (!String(id).startsWith('local_')) {
+          await sbFetch(`packages?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ price_mmk: price }) });
+        }
       } catch (_) {}
       renderPackages();
       showToast('ဈေးနှုန်း ပြင်ပြီးပါပြီ ✅');
     }
 
-    async function deletePackageItem(id) {
-      state.packages = state.packages.filter((p) => String(p.id) !== String(id));
-      saveLocalPackages();
-      try {
-        await sbFetch(`packages?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
-      } catch (_) {}
-      renderAdminItems(); renderGames(); renderPackages();
-      showToast('Item ဖျက်ပြီးပါပြီ');
-    }
-
-    on(el.admLogoFile, 'change', (e) => {
+    on(el.admLogoFile, 'change', async (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
       el.admLogoName.textContent = `✓ ${f.name}`;
-      const r = new FileReader();
-      r.onload = (ev) => { state.draftLogo = ev.target.result; renderLogo(); showToast('Logo ရွေးပြီးပါပြီ · Save Settings နှိပ်ပါ'); };
-      r.readAsDataURL(f);
+      state.draftLogo = await readFileAsDataUrl(f);
+      renderLogo();
+      showToast('Logo ရွေးပြီးပါပြီ · Save Settings နှိပ်ပါ');
     });
 
     on($('admResetLogoBtn'), 'click', () => {
@@ -1403,8 +1558,12 @@
     });
 
     on($('admSaveBotBtn'), 'click', () => {
-      if (state.draftLogo) localStorage.setItem('gs_logo', state.draftLogo);
-      else localStorage.removeItem('gs_logo');
+      try {
+        if (state.draftLogo) localStorage.setItem('gs_logo', state.draftLogo);
+        else localStorage.removeItem('gs_logo');
+      } catch {
+        return showToast('Logo ပုံကြီးလွန်းသည် — ပုံသေးသေး ရွေးပါ');
+      }
       localStorage.setItem('gs_tg_token', (el.admBotToken.value || '').trim());
       localStorage.setItem('gs_tg_chat', (el.admChatId.value || '').trim() || '8818602284');
       const newPin = (el.admNewPin.value || '').trim();
@@ -1416,9 +1575,12 @@
     on($('admRestoreIconsBtn'), 'click', () => {
       state.hiddenGames = [];
       state.customIcons = {};
+      state.customGames = [];
       saveHiddenGames();
       saveCustomIcons();
+      saveCustomGames();
       renderAdminIcons();
+      fillAdminGameSelect();
       renderGames();
       showToast('Default Icons ပြန်တင်ပြီးပါပြီ ✅');
     });
@@ -1556,7 +1718,7 @@
         status: 'pending'
       });
 
-      const savedUser = JSON.parse(localStorage.getItem('gs_user_account') || 'null');
+      const savedUser = safeJson('gs_user_account', null);
       const caption = `🛒 NEW ORDER\n👤 ${savedUser?.username || 'Guest'} (${savedUser?.email || '-'})\n🎮 ${state.selectedGame} — ${pkgLabel}\n💰 ${price.toLocaleString()} Ks\n🆔 ${playerId}\n💳 WavePay: ${WAVE_PHONE}`;
       const sent = await notifyTelegramOrder(caption, receiptFile);
       el.orderSubmitBtn.disabled = false;
@@ -1572,6 +1734,7 @@
     });
 
     renderLogo();
+    renderNewIconPreview();
     renderAccountProfile();
     loadPackages();
     loadOrders();
