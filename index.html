@@ -454,7 +454,7 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 450px;
+      max-width: 460px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -508,6 +508,20 @@
       border-top: 1px solid var(--border);
     }
     .admin-item-row:first-child { border-top: 0; }
+    .adm-icon-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 11px;
+      color: #fff;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .adm-icon-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .adm-icon-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .logo-preview-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
     .logo-preview-box {
       width: 54px; height: 54px; border-radius: 12px; border: 1px solid var(--border);
@@ -833,7 +847,6 @@
         <button type="button" class="admin-tab" data-adm-tab="icons">Game Icons</button>
       </div>
 
-      <!-- TAB 1: BOT & LOGO -->
       <div id="admPaneBot" style="margin-top:12px;">
         <label>Store Logo ပြောင်းရန်</label>
         <div class="logo-preview-row">
@@ -858,7 +871,6 @@
         <button type="button" class="btn btn-green btn-full" id="admSaveBotBtn" style="margin-top:12px;">Save Settings</button>
       </div>
 
-      <!-- TAB 2: ITEMS -->
       <div id="admPaneItems" style="display:none;margin-top:12px;">
         <label for="admGameSelect">Game / Category ရွေးပါ</label>
         <select id="admGameSelect"></select>
@@ -872,9 +884,8 @@
         <div class="card-box" id="admItemsList" style="margin-top:12px;"></div>
       </div>
 
-      <!-- TAB 3: GAME ICONS (Roblox စတာတွေ ဖျက်/ဝှက်ရန်) -->
       <div id="admPaneIcons" style="display:none;margin-top:12px;">
-        <div class="muted" style="margin-bottom:8px;">Roblox စတဲ့ Game icon တွေကို ဖျက်/ဝှက်နိုင်ပါတယ် (ပြန်တင်လိုရင် အောက်က Reset နှိပ်ပါ)။</div>
+        <div class="muted" style="margin-bottom:8px;">Game icon တွေရဲ့ PFP ကို ပြောင်းနိုင်၊ Reset လုပ်နိုင်၊ ဖျက်/ဝှက်နိုင်ပါတယ်။</div>
         <div class="card-box" id="admIconsList"></div>
         <button type="button" class="btn btn-gray btn-full" id="admRestoreIconsBtn">↺ Restore Default Icons</button>
       </div>
@@ -919,6 +930,7 @@
     const state = {
       packages: FALLBACK_PACKAGES.slice(),
       hiddenGames: JSON.parse(localStorage.getItem('gs_hidden_games') || '[]'),
+      customIcons: JSON.parse(localStorage.getItem('gs_custom_icons') || '{}'),
       orders: [],
       selectedGame: 'Mobile Legends',
       selectedRegion: 'Global',
@@ -1063,13 +1075,9 @@
       return res.json();
     }
 
-    function saveLocalPackages() {
-      localStorage.setItem('gs_local_packages', JSON.stringify(state.packages));
-    }
-
-    function saveHiddenGames() {
-      localStorage.setItem('gs_hidden_games', JSON.stringify(state.hiddenGames));
-    }
+    function saveLocalPackages() { localStorage.setItem('gs_local_packages', JSON.stringify(state.packages)); }
+    function saveHiddenGames() { localStorage.setItem('gs_hidden_games', JSON.stringify(state.hiddenGames)); }
+    function saveCustomIcons() { localStorage.setItem('gs_custom_icons', JSON.stringify(state.customIcons)); }
 
     function renderGames() {
       if (!el.gamesGrid) return;
@@ -1077,9 +1085,11 @@
       const games = [...new Set(state.packages.map((p) => p.game).filter((g) => g && !hidden.has(g)))];
       el.gamesGrid.innerHTML = games.length ? games.map((game) => {
         const meta = ICON_STYLES[game] || { text: game.slice(0, 3).toUpperCase(), bg: 'linear-gradient(135deg,#374151,#6b7280)', sold: `${state.packages.filter((p) => p.game === game).length} pkgs` };
+        const customImg = state.customIcons[game];
+        const iconHtml = customImg ? `<img src="${customImg}" alt="${game}" />` : meta.text;
         return `
           <button type="button" class="product-card" data-game="${game}">
-            <div class="prod-icon" style="background:${meta.bg};">${meta.text}</div>
+            <div class="prod-icon" style="background:${meta.bg};">${iconHtml}</div>
             <div class="prod-info">
               <div class="prod-name">${game}</div>
               <div class="prod-sub">${meta.sold}</div>
@@ -1127,20 +1137,14 @@
           state.selectedPkg = pkg;
           const isTelegram = /telegram/i.test(pkg.game);
           const isCapCut = /capcut/i.test(pkg.game);
-          if (el.playerIdLabel) {
-            el.playerIdLabel.textContent = isTelegram ? 'Telegram @username' : (isCapCut ? 'CapCut Email / Account' : 'Player ID / Zone ID');
-          }
+          if (el.playerIdLabel) el.playerIdLabel.textContent = isTelegram ? 'Telegram @username' : (isCapCut ? 'CapCut Email / Account' : 'Player ID / Zone ID');
           if (el.playerIdInput) {
             el.playerIdInput.placeholder = isTelegram ? 'ဥပမာ @yourname' : (isCapCut ? 'ဥပမာ user@email.com' : 'ဥပမာ 123456789 (1234)');
             const savedId = localStorage.getItem('gs_saved_id') || '';
             if (savedId && !el.playerIdInput.value) el.playerIdInput.value = savedId;
           }
-          if (el.orderSummaryText) {
-            el.orderSummaryText.textContent = `${pkg.game} · ${pkg.name} (${state.selectedRegion})`;
-          }
-          if (el.orderPriceText) {
-            el.orderPriceText.textContent = `${getPrice(pkg).toLocaleString()} Ks`;
-          }
+          if (el.orderSummaryText) el.orderSummaryText.textContent = `${pkg.game} · ${pkg.name} (${state.selectedRegion})`;
+          if (el.orderPriceText) el.orderPriceText.textContent = `${getPrice(pkg).toLocaleString()} Ks`;
           if (el.confirmInfoCheck) el.confirmInfoCheck.checked = false;
           el.orderModal?.classList.add('open');
         });
@@ -1218,7 +1222,6 @@
       }
     }
 
-    /* Private Admin Tabs & Actions */
     function switchAdminTab(tab) {
       document.querySelectorAll('.admin-tab').forEach((b) => b.classList.toggle('active', b.dataset.admTab === tab));
       $('admPaneBot').style.display = tab === 'bot' ? 'block' : 'none';
@@ -1261,27 +1264,68 @@
         on(inp, 'change', () => updatePackagePrice(inp.dataset.editId, Number(inp.value) || 0));
       });
       el.admItemsList.querySelectorAll('[data-del-id]').forEach((btn) => {
-        on(btn, 'click', () => deletePackageItem(btn.dataset.delId));
+        on(btn, 'click', () => deletePackageItem(btn.dataset.del-id));
       });
     }
 
     function renderAdminIcons() {
       const allGames = [...new Set([...Object.keys(ICON_STYLES), ...state.packages.map((p) => p.game).filter(Boolean)])];
       const hidden = new Set(state.hiddenGames);
-      el.admIconsList.innerHTML = allGames.map((g) => {
+
+      el.admIconsList.innerHTML = allGames.map((g, idx) => {
         const isHidden = hidden.has(g);
+        const meta = ICON_STYLES[g] || { text: g.slice(0, 3).toUpperCase(), bg: 'linear-gradient(135deg,#374151,#6b7280)' };
+        const customImg = state.customIcons[g];
+        const thumbHtml = customImg ? `<img src="${customImg}" alt="${g}" />` : meta.text;
+        const inputId = `admIconFile_${idx}`;
+
         return `
           <div class="admin-item-row">
-            <div>
-              <div style="font-size:13px;font-weight:700;">${g}</div>
-              <div class="muted">${isHidden ? 'Hidden / ဖျက်ထားသည်' : 'Visible'}</div>
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+              <div class="adm-icon-thumb" style="background:${meta.bg};">${thumbHtml}</div>
+              <div style="min-width:0;">
+                <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${g}</div>
+                <div class="muted">${isHidden ? 'Hidden / ဖျက်ထားသည်' : (customImg ? 'Custom PFP' : 'Default')}</div>
+              </div>
             </div>
-            <button type="button" class="btn ${isHidden ? 'btn-green' : 'btn-danger'}" data-toggle-game="${g}">
-              ${isHidden ? 'Show' : 'Delete'}
-            </button>
+            <div class="adm-icon-actions">
+              <input type="file" id="${inputId}" accept="image/*" class="file-sr" data-icon-input="${g}" />
+              <label for="${inputId}" class="btn btn-blue" style="cursor:pointer;padding:7px 10px;font-size:11px;">Change</label>
+              ${customImg ? `<button type="button" class="btn btn-gray" data-reset-icon="${g}" style="padding:7px 10px;font-size:11px;">Reset</button>` : ''}
+              <button type="button" class="btn ${isHidden ? 'btn-green' : 'btn-danger'}" data-toggle-game="${g}" style="padding:7px 10px;font-size:11px;">
+                ${isHidden ? 'Show' : 'Delete'}
+              </button>
+            </div>
           </div>
         `;
       }).join('');
+
+      el.admIconsList.querySelectorAll('[data-icon-input]').forEach((inp) => {
+        on(inp, 'change', (e) => {
+          const f = e.target.files?.[0];
+          const g = inp.dataset.iconInput;
+          if (!f || !g) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            state.customIcons[g] = ev.target.result;
+            saveCustomIcons();
+            renderAdminIcons();
+            renderGames();
+            showToast(`${g} icon ပြောင်းပြီးပါပြီ ✅`);
+          };
+          reader.readAsDataURL(f);
+        });
+      });
+
+      el.admIconsList.querySelectorAll('[data-reset-icon]').forEach((btn) => {
+        on(btn, 'click', () => {
+          delete state.customIcons[btn.dataset.resetIcon];
+          saveCustomIcons();
+          renderAdminIcons();
+          renderGames();
+          showToast('Icon Reset ပြီးပါပြီ');
+        });
+      });
 
       el.admIconsList.querySelectorAll('[data-toggle-game]').forEach((btn) => {
         on(btn, 'click', () => {
@@ -1371,7 +1415,9 @@
 
     on($('admRestoreIconsBtn'), 'click', () => {
       state.hiddenGames = [];
+      state.customIcons = {};
       saveHiddenGames();
+      saveCustomIcons();
       renderAdminIcons();
       renderGames();
       showToast('Default Icons ပြန်တင်ပြီးပါပြီ ✅');
