@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Auto Myanmar Subtitle Studio</title>
+  <title>Myanmar Subtitle Studio v3</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -14,7 +14,7 @@
       background: #0f172a;
       color: #f8fafc;
       padding: 12px;
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
     }
     .card {
@@ -31,8 +31,8 @@
       color: #fff;
       border: none;
       border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 13px;
+      padding: 8px 12px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       font-family: inherit;
@@ -40,6 +40,9 @@
     .btn.secondary { background: #334155; }
     .btn.danger { background: #ef4444; }
     .btn.success { background: #10b981; }
+    .btn.warn { background: #f59e0b; color: #0f172a; }
+    .ratio-btn.active { outline: 2px solid #38bdf8; background: #0369a1; }
+
     .player-wrap {
       position: relative;
       width: 100%;
@@ -47,11 +50,15 @@
       border-radius: 12px;
       overflow: hidden;
       margin-top: 10px;
+      aspect-ratio: 9 / 16;
+      max-height: 65vh;
+      margin-left: auto;
+      margin-right: auto;
     }
     video {
       width: 100%;
+      height: 100%;
       display: block;
-      max-height: 62vh;
       object-fit: contain;
     }
     #coverBar {
@@ -60,7 +67,7 @@
       width: 90%;
       height: 44px;
       top: 72%;
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(15, 23, 42, 0.78);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       border-radius: 8px;
@@ -69,8 +76,8 @@
     }
     #subOverlay {
       position: absolute;
-      left: 6%;
-      width: 88%;
+      left: 5%;
+      width: 90%;
       bottom: 10%;
       text-align: center;
       font-size: 18px;
@@ -81,19 +88,19 @@
       pointer-events: none;
       padding: 4px 8px;
       border-radius: 8px;
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(0, 0, 0, 0.5);
     }
     label { font-size: 12px; color: #cbd5e1; display: block; margin-top: 8px; }
     input[type="range"] { width: 100%; margin-top: 4px; accent-color: #0ea5e9; }
-    input[type="number"], textarea {
+    input[type="number"], textarea, select {
       width: 100%;
       background: #0f172a;
       border: 1px solid #334155;
       color: #fff;
       border-radius: 8px;
-      padding: 8px;
+      padding: 7px;
       font-family: "Noto Sans Myanmar", sans-serif;
-      font-size: 13px;
+      font-size: 12.5px;
     }
     .sub-item {
       background: #0f172a;
@@ -103,38 +110,68 @@
       margin-top: 8px;
     }
     .sub-item.active { border-color: #38bdf8; }
-    .sub-item .time-row { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; }
-    .sub-item input[type="number"] { width: 78px; }
+    .time-row { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; flex-wrap: wrap; }
+    .time-row input[type="number"] { width: 72px; }
     .small { font-size: 11px; color: #94a3b8; }
+    #statusBox {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #38bdf8;
+      background: #0f172a;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #1e3a5f;
+    }
   </style>
 </head>
 <body>
 
   <div class="card">
-    <h1>🎬 Auto Myanmar Subtitle (Mute Only)</h1>
+    <h1>🎬 Myanmar Subtitle Studio v3</h1>
+
     <div class="row">
-      <label for="videoInput" class="btn" style="margin:0;">MP4 ထည့်မယ်</label>
+      <label for="videoInput" class="btn" style="margin:0;">+ MP4 ထည့်မယ်</label>
       <input id="videoInput" type="file" accept="video/*" style="display:none;" />
-      <button id="exportSrtBtn" class="btn success">.SRT ထုတ်မယ်</button>
+
+      <label for="audioInput" class="btn warn" style="margin:0;">+ MP3/WAV ထည့်မယ်</label>
+      <input id="audioInput" type="file" accept="audio/*" style="display:none;" />
+
+      <button id="autoCaptionBtn" class="btn success">✨ Auto စာတန်းထိုး</button>
+      <button id="exportSrtBtn" class="btn secondary">.SRT ထုတ်မယ်</button>
     </div>
 
-    <label>တစ်ပုဒ် ကြာချိန် (စက္ကန့် - Auto Split): <span id="stepText">3.5s</span></label>
-    <input id="stepRange" type="range" min="1.5" max="8" step="0.5" value="3.5" />
+    <div id="statusBox">ဗီဒီယိုထည့်ပြီး Play/Auto စာတန်းထိုး ကို သုံးနိုင်ပါသည်။</div>
 
-    <div class="player-wrap">
+    <label>Video Size (Aspect Ratio):</label>
+    <div class="row" style="margin-top:4px;">
+      <button class="btn secondary ratio-btn" data-ratio="auto">Auto</button>
+      <button class="btn secondary ratio-btn active" data-ratio="9 / 16">9:16</button>
+      <button class="btn secondary ratio-btn" data-ratio="16 / 9">16:9</button>
+      <button class="btn secondary ratio-btn" data-ratio="4 / 5">4:5</button>
+      <button class="btn secondary ratio-btn" data-ratio="1 / 1">1:1</button>
+    </div>
+
+    <div class="player-wrap" id="playerWrap">
       <video id="video" controls playsinline muted></video>
+      <audio id="customAudio"></audio>
       <div id="coverBar"></div>
-      <div id="subOverlay">MP4 ထည့်လိုက်ရင် စာတန်းအကွက်တွေ အလိုအလျောက် ခွဲပေးပါမယ်</div>
+      <div id="subOverlay">ဗီဒီယို ရွေးပါ</div>
     </div>
 
-    <label>မူရင်းဗီဒီယို အသံ (Volume): <span id="volText">0%</span></label>
-    <input id="volRange" type="range" min="0" max="1" step="0.05" value="0" />
+    <label>မူရင်းဗီဒီယို အသံ (Video Volume): <span id="vidVolText">0%</span></label>
+    <input id="vidVolRange" type="range" min="0" max="1" step="0.05" value="0" />
+
+    <label>ထည့်ထားတဲ့ အသံဖိုင် Volume (Audio File): <span id="audVolText">100%</span></label>
+    <input id="audVolRange" type="range" min="0" max="1" step="0.05" value="1" />
+
+    <label>အသံနဲ့ စာတန်း Sync Offset (စာတန်း ရှေ့/နောက် ညှိရန်): <span id="offsetText">0.0s</span></label>
+    <input id="offsetRange" type="range" min="-5" max="5" step="0.2" value="0" />
 
     <label>မြန်မာစာတန်း အရွယ်အစား: <span id="sizeText">18px</span></label>
-    <input id="sizeRange" type="range" min="12" max="32" step="1" value="18" />
+    <input id="sizeRange" type="range" min="12" max="34" step="1" value="18" />
 
     <label>မြန်မာစာတန်း အပေါ်/အောက် နေရာ: <span id="subPosText">10%</span></label>
-    <input id="subPosRange" type="range" min="2" max="60" step="1" value="10" />
+    <input id="subPosRange" type="range" min="2" max="65" step="1" value="10" />
 
     <div class="row" style="margin-top:10px;">
       <label style="margin:0; display:flex; align-items:center; gap:6px; font-size:13px;">
@@ -142,21 +179,20 @@
       </label>
     </div>
     <div id="coverControls" style="display:none;">
-      <label>Blur Bar အပေါ်/အောက် (Top): <span id="coverTopText">72%</span></label>
+      <label>Blur Bar Top: <span id="coverTopText">72%</span></label>
       <input id="coverTopRange" type="range" min="10" max="90" step="1" value="72" />
-      <label>Blur Bar အထူ (Height): <span id="coverHText">44px</span></label>
-      <input id="coverHRange" type="range" min="24" max="110" step="2" value="44" />
+      <label>Blur Bar Height: <span id="coverHText">44px</span></label>
+      <input id="coverHRange" type="range" min="24" max="120" step="2" value="44" />
     </div>
   </div>
 
   <div class="card">
-    <h1>စာတန်းစာရင်း (ဗလာအကွက်များ)</h1>
-    <textarea id="bulkInput" rows="3" placeholder="မြန်မာစာသားများကို တစ်ကြောင်းချင်း paste လုပ်ပြီး 'အချိန်ခွဲထည့်မယ်' နှိပ်နိုင်ပါသည်"></textarea>
-    <div class="row" style="margin-top:8px; justify-content:space-between;">
-      <button id="applyBulkBtn" class="btn secondary" style="padding:7px 10px; font-size:12px;">အချိန်ခွဲထည့်မယ်</button>
+    <div class="row" style="justify-content:space-between;">
+      <h1 style="margin:0;">စာတန်းနှင့် အချိန်ညှိစာရင်း</h1>
       <div class="row">
-        <button id="clearSubBtn" class="btn danger" style="padding:7px 10px; font-size:12px;">အကုန်ရှင်း</button>
-        <button id="addSubBtn" class="btn secondary" style="padding:7px 10px; font-size:12px;">+ ထပ်ထည့်</button>
+        <button id="shiftAllBtn" class="btn secondary" style="padding:6px 9px; font-size:11.5px;">Offset ကို စာရင်းထဲ ထည့်</button>
+        <button id="addSubBtn" class="btn secondary" style="padding:6px 9px; font-size:11.5px;">+ ထပ်ထည့်</button>
+        <button id="clearSubBtn" class="btn danger" style="padding:6px 9px; font-size:11.5px;">အကုန်ရှင်း</button>
       </div>
     </div>
     <div id="subList"></div>
@@ -164,15 +200,21 @@
 
   <script>
     const video = document.getElementById("video");
-    const videoInput = document.getElementById("videoInput");
+    const customAudio = document.getElementById("customAudio");
+    const playerWrap = document.getElementById("playerWrap");
     const subOverlay = document.getElementById("subOverlay");
     const coverBar = document.getElementById("coverBar");
     const subList = document.getElementById("subList");
-    const stepRange = document.getElementById("stepRange");
+    const statusBox = document.getElementById("statusBox");
 
     let subtitles = [];
+    let syncOffset = 0;
+    let recognition = null;
+    let isRecognizing = false;
 
-    function buildBlankCues(duration, step) {
+    function setStatus(msg) { statusBox.textContent = msg; }
+
+    function buildBlankCues(duration, step = 3.5) {
       const cues = [];
       let t = 0;
       while (t < duration) {
@@ -183,35 +225,80 @@
       return cues;
     }
 
-    videoInput.addEventListener("change", (e) => {
+    document.getElementById("videoInput").addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
       video.src = URL.createObjectURL(file);
-      video.volume = 0;
       video.muted = true;
+      video.volume = 0;
+      document.getElementById("vidVolRange").value = 0;
+      document.getElementById("vidVolText").textContent = "0%";
       subOverlay.textContent = "";
+      setStatus("ဗီဒီယို တင်ပြီးပါပြီ (" + file.name + ")");
+    });
+
+    document.getElementById("audioInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      customAudio.src = URL.createObjectURL(file);
+      customAudio.volume = parseFloat(document.getElementById("audVolRange").value);
+      setStatus("အသံဖိုင် ထည့်ပြီးပါပြီ (" + file.name + ") — ဗီဒီယို Play နှိပ်ရင် အတူလိုက်ဖွင့်ပါမယ်");
+    });
+
+    // Keep audio synced with video play/pause/seek
+    video.addEventListener("play", () => {
+      if (customAudio.src) {
+        customAudio.currentTime = video.currentTime;
+        customAudio.play().catch(() => {});
+      }
+    });
+    video.addEventListener("pause", () => {
+      if (customAudio.src) customAudio.pause();
+      if (isRecognizing && recognition) recognition.stop();
+    });
+    video.addEventListener("seeked", () => {
+      if (customAudio.src) customAudio.currentTime = video.currentTime;
     });
 
     video.addEventListener("loadedmetadata", () => {
-      const step = parseFloat(stepRange.value) || 3.5;
-      subtitles = buildBlankCues(video.duration || 30, step);
-      renderList();
-    });
-
-    stepRange.addEventListener("input", (e) => {
-      const step = parseFloat(e.target.value) || 3.5;
-      document.getElementById("stepText").textContent = step + "s";
-      if (video.duration) {
-        subtitles = buildBlankCues(video.duration, step);
+      if (!subtitles.length) {
+        subtitles = buildBlankCues(video.duration || 30, 3.5);
         renderList();
       }
     });
 
-    document.getElementById("volRange").addEventListener("input", (e) => {
+    // Aspect ratio switcher
+    document.querySelectorAll(".ratio-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".ratio-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const r = btn.dataset.ratio;
+        if (r === "auto") {
+          playerWrap.style.aspectRatio = "auto";
+          video.style.height = "auto";
+        } else {
+          playerWrap.style.aspectRatio = r;
+          video.style.height = "100%";
+        }
+      });
+    });
+
+    document.getElementById("vidVolRange").addEventListener("input", (e) => {
       const v = parseFloat(e.target.value);
       video.volume = v;
       video.muted = v === 0;
-      document.getElementById("volText").textContent = Math.round(v * 100) + "%";
+      document.getElementById("vidVolText").textContent = Math.round(v * 100) + "%";
+    });
+
+    document.getElementById("audVolRange").addEventListener("input", (e) => {
+      const v = parseFloat(e.target.value);
+      customAudio.volume = v;
+      document.getElementById("audVolText").textContent = Math.round(v * 100) + "%";
+    });
+
+    document.getElementById("offsetRange").addEventListener("input", (e) => {
+      syncOffset = parseFloat(e.target.value) || 0;
+      document.getElementById("offsetText").textContent = (syncOffset >= 0 ? "+" : "") + syncOffset.toFixed(1) + "s";
     });
 
     document.getElementById("sizeRange").addEventListener("input", (e) => {
@@ -241,7 +328,7 @@
     });
 
     video.addEventListener("timeupdate", () => {
-      const t = video.currentTime;
+      const t = video.currentTime + syncOffset;
       let activeIndex = -1;
       const active = subtitles.find((s, idx) => {
         const hit = t >= s.start && t <= s.end;
@@ -252,6 +339,47 @@
       document.querySelectorAll(".sub-item").forEach((el, idx) => {
         el.classList.toggle("active", idx === activeIndex);
       });
+    });
+
+    // Browser speech recognition (best-effort auto captioning while playing)
+    document.getElementById("autoCaptionBtn").addEventListener("click", () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        setStatus("ဒီ browser မှာ Auto Speech မရပါ — အောက်က အကွက်တွေမှာ ကိုယ်တိုင်ရိုက်ထည့်/ညှိပါ");
+        return;
+      }
+      if (isRecognizing && recognition) {
+        recognition.stop();
+        isRecognizing = false;
+        setStatus("Auto စာတန်းထိုး ရပ်လိုက်ပါပြီ");
+        return;
+      }
+      recognition = new SR();
+      recognition.lang = "my-MM";
+      recognition.continuous = true;
+      recognition.interimResults = false;
+
+      recognition.onresult = (event) => {
+        const last = event.results[event.results.length - 1];
+        if (!last || !last[0]) return;
+        const transcript = last[0].transcript.trim();
+        const start = Number(video.currentTime.toFixed(1));
+        const end = Number((start + 3.5).toFixed(1));
+        subtitles.push({ start, end, text: transcript });
+        subtitles.sort((a, b) => a.start - b.start);
+        renderList();
+        setStatus("ဖမ်းယူပြီး: " + transcript);
+      };
+      recognition.onerror = () => {
+        isRecognizing = false;
+        setStatus("Mic/Speech ခွင့်ပြုချက် သို့မဟုတ် my-MM မရပါ — manual cue တွေနဲ့ ဆက်ညှိပါ");
+      };
+      recognition.onend = () => { isRecognizing = false; };
+
+      isRecognizing = true;
+      recognition.start();
+      if (video.paused) video.play().catch(() => {});
+      setStatus("နားထောင်ပြီး စာတန်းထိုးနေပါပြီ (ရပ်လိုရင် ထပ်နှိပ်ပါ)...");
     });
 
     function renderList() {
@@ -265,7 +393,8 @@
             <input type="number" step="0.5" value="${s.start}" onchange="subtitles[${i}].start=parseFloat(this.value)||0" />
             <span class="small">ဆုံး:</span>
             <input type="number" step="0.5" value="${s.end}" onchange="subtitles[${i}].end=parseFloat(this.value)||0" />
-            <button class="btn danger" style="padding:5px 9px; font-size:11px;" onclick="subtitles.splice(${i},1);renderList();">ဖျက်</button>
+            <button class="btn secondary" style="padding:4px 7px; font-size:11px;" onclick="subtitles[${i}].start=Number(video.currentTime.toFixed(1));renderList();">Now</button>
+            <button class="btn danger" style="padding:4px 8px; font-size:11px;" onclick="subtitles.splice(${i},1);renderList();">ဖျက်</button>
           </div>
           <textarea rows="2" placeholder="မြန်မာစာတန်း ထည့်ပါ..." oninput="subtitles[${i}].text=this.value">${s.text}</textarea>
         `;
@@ -273,27 +402,22 @@
       });
     }
 
-    document.getElementById("applyBulkBtn").addEventListener("click", () => {
-      const lines = document.getElementById("bulkInput").value
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter(Boolean);
-      if (!lines.length) return;
-      const step = parseFloat(stepRange.value) || 3.5;
-      const dur = video.duration || lines.length * step;
-      const seg = dur / lines.length;
-      subtitles = lines.map((text, i) => ({
-        start: Number((i * seg).toFixed(1)),
-        end: Number(Math.min(dur, (i + 1) * seg).toFixed(1)),
-        text
+    document.getElementById("shiftAllBtn").addEventListener("click", () => {
+      subtitles = subtitles.map((s) => ({
+        ...s,
+        start: Math.max(0, Number((s.start + syncOffset).toFixed(1))),
+        end: Math.max(0.5, Number((s.end + syncOffset).toFixed(1)))
       }));
+      syncOffset = 0;
+      document.getElementById("offsetRange").value = 0;
+      document.getElementById("offsetText").textContent = "0.0s";
       renderList();
+      setStatus("Offset ကို စာတန်းအချိန်ထဲ အပြီးထည့်ပြီးပါပြီ");
     });
 
     document.getElementById("addSubBtn").addEventListener("click", () => {
-      const step = parseFloat(stepRange.value) || 3.5;
-      const lastEnd = subtitles.length ? subtitles[subtitles.length - 1].end : 0;
-      subtitles.push({ start: lastEnd, end: Number((lastEnd + step).toFixed(1)), text: "" });
+      const t = Number(video.currentTime.toFixed(1)) || 0;
+      subtitles.push({ start: t, end: Number((t + 3.5).toFixed(1)), text: "" });
       renderList();
     });
 
