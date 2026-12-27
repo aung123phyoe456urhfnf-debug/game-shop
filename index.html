@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Myanmar Subtitle Studio v3 (AI + No Mic)</title>
+  <title>Myanmar Subtitle Studio v3 (AI + Fallback)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -126,6 +126,7 @@
       padding: 8px 10px;
       border-radius: 8px;
       border: 1px solid #1e3a5f;
+      word-break: break-word;
     }
   </style>
 </head>
@@ -397,6 +398,47 @@
       setStatus(`စာတန်း ${subtitles.length} ပုဒ် တင်ပြီးပါပြီ (Mic မသုံးပါ)`);
     });
 
+    async function callGeminiWithFallback(keyOrUrl, payload) {
+      const isUrl = /^https?:\/\//i.test(keyOrUrl);
+      if (isUrl) {
+        const res = await fetch(keyOrUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`Proxy HTTP ${res.status}`);
+        return { data: await res.json(), label: keyOrUrl };
+      }
+
+      const versions = ["v1beta", "v1"];
+      const models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
+      const errors = [];
+
+      for (const ver of versions) {
+        for (const model of models) {
+          const baseUrl = `https://generativelanguage.googleapis.com/${ver}/models/${model}:generateContent`;
+          const attempts = [
+            { url: `${baseUrl}?key=${encodeURIComponent(keyOrUrl)}`, headers: { "Content-Type": "application/json" } },
+            { url: baseUrl, headers: { "Content-Type": "application/json", "x-goog-api-key": keyOrUrl } }
+          ];
+          for (const att of attempts) {
+            try {
+              const res = await fetch(att.url, {
+                method: "POST",
+                headers: att.headers,
+                body: JSON.stringify(payload)
+              });
+              if (res.ok) return { data: await res.json(), label: `${ver}/${model}` };
+              errors.push(`${ver}/${model} -> HTTP ${res.status}`);
+            } catch (e) {
+              errors.push(`${ver}/${model} -> ${e?.message || "Network"}`);
+            }
+          }
+        }
+      }
+      throw new Error(errors.slice(-4).join(" | ") || "HTTP 404");
+    }
+
     aiSubBtn.addEventListener("click", async () => {
       const videoFile = document.getElementById("videoInput").files?.[0];
       const audioFile = document.getElementById("audioInput").files?.[0];
@@ -422,29 +464,19 @@
           "ဗီဒီယို/အသံထဲက ပြောစကားကို နားထောင်ပြီး မြန်မာစာတန်း (Myanmar Unicode) အဖြစ် စက္ကန့်အလိုက် ခွဲပေးပါ။ " +
           'JSON array သီးသန့် ပြန်ပေးပါ: [{"start":0,"end":3.5,"text":"..."}]';
 
-        const isUrl = /^https?:\/\//i.test(endpointOrKey);
-        const url = isUrl
-          ? endpointOrKey
-          : `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(endpointOrKey)}`;
+        const payload = {
+          contents: [
+            {
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: mimeType, data: base64Data } }
+              ]
+            }
+          ],
+          generationConfig: { responseMimeType: "application/json" }
+        };
 
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [
-              {
-                parts: [
-                  { text: prompt },
-                  { inline_data: { mime_type: mimeType, data: base64Data } }
-                ]
-              }
-            ],
-            generationConfig: { responseMimeType: "application/json" }
-          })
-        });
-
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        const { data, label } = await callGeminiWithFallback(endpointOrKey, payload);
         const rawText =
           data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("\n") ||
           data?.text ||
@@ -453,9 +485,10 @@
         const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 30;
         subtitles = parseAiSubtitles(rawText, dur);
         renderList();
-        setStatus(`AI က စာတန်း ${subtitles.length} ပုဒ် ထုတ်ပေးပြီးပါပြီ — အချိန်ပဲ နည်းနည်းညှိပါ`);
+        setStatus(`AI (${label}) က စာတန်း ${subtitles.length} ပုဒ် ထုတ်ပေးပြီးပါပြီ`);
       } catch (err) {
-        setStatus(`AI စာတန်း မရပါ (${err.message}) — .SRT/.TXT တင်ပြီး ဆက်သုံးနိုင်ပါတယ်`);
+        const msg = err?.message || err?.toString?.() || "HTTP 404";
+        setStatus(`AI စာတန်း မရပါ (${msg}) — .SRT/.TXT တင်ပြီး ဆက်သုံးနိုင်ပါတယ်`);
       } finally {
         aiSubBtn.disabled = false;
       }
