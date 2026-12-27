@@ -315,7 +315,7 @@
         <button id="helpBtn" class="small" type="button">? အသုံးပြုနည်း</button>
       </div>
       <div id="helpBanner" class="banner info">
-        1) MP4 ဗီဒီယို (50MB အောက်) တင်ပါ။ 2) Auto-Script က 45s စီ ခွဲပြီး မြန်မာစာတန်းနဲ့ Voiceover Script ထုတ်ပေးပါမယ်။ 3) Play နှိပ်တာနဲ့ Custom MP3/WAV ရှိရင် ဦးစားပေးဖွင့်ပြီး မရှိရင် Boy အသံနဲ့ ပြန်ပြောပြပါမယ်။
+        1) MP4 ဗီဒီယို (50MB အောက်) တင်ပါ။ 2) Auto-Script က 45s စီ ခွဲပြီး မြန်မာစာတန်းနဲ့ Voiceover Script ထုတ်ပေးပါမယ်။ 3) ကြည်လင်တဲ့ လူသံအစစ်ရဖို့ MP3/WAV ထည့်ရင် Studio EQ + Compressor ဖြတ်ပြီး ဦးစားပေးဖွင့်ပေးပါမယ်။
       </div>
     </div>
 
@@ -362,6 +362,14 @@
         <button id="presetBoyBtn" class="small primary" type="button">Boy Preset</button>
         <button id="presetGirlBtn" class="small" type="button">Girl Preset</button>
         <button id="testVoiceBtn" class="small cyan" type="button">အသံစမ်းမယ်</button>
+      </div>
+
+      <div class="row" style="margin-top:10px; background:#0b1326; padding:10px 12px; border-radius:12px; border:1px solid var(--border);">
+        <span class="switch">
+          <input id="studioPolishToggle" type="checkbox" checked />
+          <span>Studio Voice Polish (Warmth + Clarity EQ &amp; Compressor)</span>
+        </span>
+        <span class="pill">MP3/WAV</span>
       </div>
 
       <div style="margin-top:10px;">
@@ -485,6 +493,10 @@
         origVol: 0.10,
         customAudioUrl: "",
         dubAudio: null,
+        audioCtx: null,
+        lowShelf: null,
+        highShelf: null,
+        compressor: null,
         cues: [],
         syncingScript: false,
         lastSpokenIndex: -1,
@@ -507,6 +519,7 @@
         videoPlayer: document.getElementById("videoPlayer"),
         subOverlay: document.getElementById("subOverlay"),
         autoDubToggle: document.getElementById("autoDubToggle"),
+        studioPolishToggle: document.getElementById("studioPolishToggle"),
         voicePresetPill: document.getElementById("voicePresetPill"),
         presetBoyBtn: document.getElementById("presetBoyBtn"),
         presetGirlBtn: document.getElementById("presetGirlBtn"),
@@ -578,6 +591,44 @@
           btn.classList.toggle("active", k === tabName);
           panel.classList.toggle("active", k === tabName);
         });
+      }
+
+      function setupStudioAudioGraph(audioEl) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx || !audioEl) return;
+        try {
+          if (!state.audioCtx) {
+            state.audioCtx = new AudioCtx();
+            const src = state.audioCtx.createMediaElementSource(audioEl);
+            state.lowShelf = state.audioCtx.createBiquadFilter();
+            state.lowShelf.type = "lowshelf";
+            state.lowShelf.frequency.value = 180;
+
+            state.highShelf = state.audioCtx.createBiquadFilter();
+            state.highShelf.type = "highshelf";
+            state.highShelf.frequency.value = 3400;
+
+            state.compressor = state.audioCtx.createDynamicsCompressor();
+            state.compressor.threshold.value = -18;
+            state.compressor.ratio.value = 3.5;
+
+            src.connect(state.lowShelf);
+            state.lowShelf.connect(state.highShelf);
+            state.highShelf.connect(state.compressor);
+            state.compressor.connect(state.audioCtx.destination);
+          }
+          applyStudioPolishEq();
+          if (state.audioCtx.state === "suspended") {
+            state.audioCtx.resume().catch(() => {});
+          }
+        } catch (_) {}
+      }
+
+      function applyStudioPolishEq() {
+        if (!state.lowShelf || !state.highShelf) return;
+        const enabled = el.studioPolishToggle.checked;
+        state.lowShelf.gain.value = enabled ? 3.5 : 0;
+        state.highShelf.gain.value = enabled ? 4.0 : 0;
       }
 
       function syncScriptFromCues(isDraftNote) {
@@ -724,6 +775,7 @@
 
       function syncCustomAudioPlay() {
         if (!state.dubAudio || !el.autoDubToggle.checked) return;
+        setupStudioAudioGraph(state.dubAudio);
         try {
           state.dubAudio.currentTime = el.videoPlayer.currentTime || 0;
           state.dubAudio.play().catch(() => {});
@@ -1183,8 +1235,11 @@
 
         el.presetBoyBtn.addEventListener("click", () => applyVoicePreset("boy"));
         el.presetGirlBtn.addEventListener("click", () => applyVoicePreset("girl"));
+        el.studioPolishToggle.addEventListener("change", applyStudioPolishEq);
+
         el.testVoiceBtn.addEventListener("click", () => {
           if (state.dubAudio && state.customAudioUrl) {
+            setupStudioAudioGraph(state.dubAudio);
             state.dubAudio.currentTime = 0;
             state.dubAudio.play().catch(() => {});
             return;
@@ -1212,7 +1267,8 @@
           state.customAudioUrl = URL.createObjectURL(f);
           state.dubAudio = new Audio(state.customAudioUrl);
           state.dubAudio.playbackRate = state.rate;
-          el.customAudioLabel.textContent = `${f.name} (Auto-Dub ဦးစားပေး)`;
+          setupStudioAudioGraph(state.dubAudio);
+          el.customAudioLabel.textContent = `${f.name} (Studio Polish + Auto-Dub)`;
           el.clearAudioBtn.style.display = "inline-flex";
           if ("speechSynthesis" in window) {
             try { window.speechSynthesis.cancel(); } catch (_) {}
