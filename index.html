@@ -310,12 +310,12 @@
       <div class="row">
         <div>
           <div class="title">Burmese Dub &amp; Sub AI (Auto-Dub)</div>
-          <div class="subtitle">~၁.၅ မိနစ် အင်္ဂလိပ်ဗီဒီယို (50MB အောက်) → မြန်မာစာတန်း + Auto-Dub (Boy 0.90, 1.15x)</div>
+          <div class="subtitle">~၁.၅ မိနစ် အင်္ဂလိပ်ဗီဒီယို (50MB အောက်) → မြန်မာစာတန်း + Auto-Dub (Boy 0.88, 1.10x)</div>
         </div>
         <button id="helpBtn" class="small" type="button">? အသုံးပြုနည်း</button>
       </div>
       <div id="helpBanner" class="banner info">
-        1) MP4 ဗီဒီယို (50MB အောက်) တင်ပါ။ 2) Auto-Script က 45s စီ ခွဲပြီး မြန်မာစာတန်းနဲ့ Voiceover Script ထုတ်ပေးပါမယ်။ 3) Play နှိပ်တာနဲ့ Auto-Dub (Boy အသံ) နဲ့ ပြန်ပြောပြပါမယ်။
+        1) MP4 ဗီဒီယို (50MB အောက်) တင်ပါ။ 2) Auto-Script က 45s စီ ခွဲပြီး မြန်မာစာတန်းနဲ့ Voiceover Script ထုတ်ပေးပါမယ်။ 3) Play နှိပ်တာနဲ့ Custom MP3/WAV ရှိရင် ဦးစားပေးဖွင့်ပြီး မရှိရင် Boy အသံနဲ့ ပြန်ပြောပြပါမယ်။
       </div>
     </div>
 
@@ -355,7 +355,7 @@
           <input id="autoDubToggle" type="checkbox" checked />
           <span>Auto-Dub Mode (Play နှိပ်တာနဲ့ မြန်မာအသံ)</span>
         </span>
-        <span id="voicePresetPill" class="pill">Boy (0.90 / 1.15x)</span>
+        <span id="voicePresetPill" class="pill">Boy Story (0.88 / 1.10x)</span>
       </div>
 
       <div class="row" style="margin-top:10px; gap:8px;">
@@ -375,9 +375,9 @@
       <div style="margin-top:6px;">
         <div class="row">
           <span class="subtitle">အမြန်နှုန်း (Speed)</span>
-          <span id="rateLabel" class="pill">1.15x</span>
+          <span id="rateLabel" class="pill">1.10x</span>
         </div>
-        <input id="rateRange" type="range" min="0.7" max="1.6" step="0.05" value="1.15" />
+        <input id="rateRange" type="range" min="0.7" max="1.6" step="0.05" value="1.10" />
       </div>
 
       <div style="margin-top:8px;">
@@ -389,7 +389,10 @@
 
       <div class="row" style="margin-top:12px;">
         <span class="subtitle" id="customAudioLabel">ကိုယ်ပိုင် MP3/WAV မြန်မာအသံဖိုင် မထည့်ရသေးပါ</span>
-        <button id="pickAudioBtn" class="small" type="button">+ အသံဖိုင်ထည့်မယ်</button>
+        <div class="row" style="gap:6px;">
+          <button id="pickAudioBtn" class="small" type="button">+ အသံဖိုင်ထည့်မယ်</button>
+          <button id="clearAudioBtn" class="danger small" type="button" style="display:none;">ဖယ်မယ်</button>
+        </div>
         <input id="audioInput" type="file" accept="audio/*" style="display:none;" />
       </div>
     </div>
@@ -476,11 +479,12 @@
         videoUrl: "",
         duration: 0,
         autoScript: true,
-        voicePreset: "boy", // boy: pitch 0.90, girl: pitch 1.15
-        pitch: 0.90,
-        rate: 1.15,
+        voicePreset: "boy",
+        pitch: 0.88,
+        rate: 1.10,
         origVol: 0.10,
         customAudioUrl: "",
+        dubAudio: null,
         cues: [],
         syncingScript: false,
         lastSpokenIndex: -1,
@@ -514,6 +518,7 @@
         voiceSelect: document.getElementById("voiceSelect"),
         customAudioLabel: document.getElementById("customAudioLabel"),
         pickAudioBtn: document.getElementById("pickAudioBtn"),
+        clearAudioBtn: document.getElementById("clearAudioBtn"),
         audioInput: document.getElementById("audioInput"),
         tabAiBtn: document.getElementById("tabAiBtn"),
         tabCuesBtn: document.getElementById("tabCuesBtn"),
@@ -700,6 +705,7 @@
       }
 
       function speakBurmese(text) {
+        if (state.customAudioUrl) return;
         if (!("speechSynthesis" in window) || !text) return;
         try {
           window.speechSynthesis.cancel();
@@ -716,12 +722,27 @@
         } catch (_) {}
       }
 
+      function syncCustomAudioPlay() {
+        if (!state.dubAudio || !el.autoDubToggle.checked) return;
+        try {
+          state.dubAudio.currentTime = el.videoPlayer.currentTime || 0;
+          state.dubAudio.play().catch(() => {});
+        } catch (_) {}
+      }
+
+      function syncCustomAudioPause() {
+        if (!state.dubAudio) return;
+        try {
+          state.dubAudio.pause();
+        } catch (_) {}
+      }
+
       function applyVoicePreset(preset) {
         state.voicePreset = preset;
         if (preset === "boy") {
-          state.pitch = 0.90;
-          state.rate = 1.15;
-          el.voicePresetPill.textContent = "Boy (0.90 / 1.15x)";
+          state.pitch = 0.88;
+          state.rate = 1.10;
+          el.voicePresetPill.textContent = "Boy Story (0.88 / 1.10x)";
           el.presetBoyBtn.classList.add("primary");
           el.presetGirlBtn.classList.remove("primary");
         } else {
@@ -753,7 +774,7 @@
 
       function repairAndParseCues(rawText, offsetSec) {
         if (!rawText) return [];
-        let cleaned = rawText
+        const cleaned = rawText
           .replace(/```json\s*/gi, "")
           .replace(/```\s*/g, "")
           .trim();
@@ -776,8 +797,11 @@
           if (res && res.length) return res;
         } catch (_) {}
 
-        // Attempt partial JSON recovery for truncated responses
-        const matchObjects = [...cleaned.matchAll(/\{[^{}]*"start"\s*:\s*([0-9.]+)[^{}]*"end"\s*:\s*([0-9.]+)[^{}]*"text"\s*:\s*"([^"]*)"[^{}]*\}/g)];
+        const matchObjects = [
+          ...cleaned.matchAll(
+            /\{[^{}]*"start"\s*:\s*([0-9.]+)[^{}]*"end"\s*:\s*([0-9.]+)[^{}]*"text"\s*:\s*"([^"]*)"[^{}]*\}/g
+          )
+        ];
         if (matchObjects.length) {
           return matchObjects.map((m) => ({
             start: Number(((parseFloat(m[1]) || 0) + offsetSec).toFixed(1)),
@@ -829,7 +853,10 @@
 
         let offset = 44;
         for (let i = 0; i < length; i++) {
-          const srcIdx = Math.min(channelData.length - 1, Math.floor((i * channelData.length) / Math.max(1, length)));
+          const srcIdx = Math.min(
+            channelData.length - 1,
+            Math.floor((i * channelData.length) / Math.max(1, length))
+          );
           const s = Math.max(-1, Math.min(1, channelData[srcIdx] || 0));
           view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
           offset += 2;
@@ -871,7 +898,7 @@
       }
 
       async function callGeminiChunk(base64Data, mimeType, chunkDur, offsetSec) {
-        const prompt = `Listen to this English audio segment (${chunkDur.toFixed(1)}s, starting at ${offsetSec.toFixed(1)}s). Transcribe and translate it naturally into Burmese subtitles. Return STRICT JSON matching {"cues":[{"start":0.0,"end":4.5,"text":"..."}]}. Keep start/end relative to 0.`;
+        const prompt = `Listen to this English audio segment (${chunkDur.toFixed(1)}s, starting at ${offsetSec.toFixed(1)}s). Transcribe and translate it naturally into Burmese subtitles with a storyteller boy voiceover style. Return STRICT JSON matching {"cues":[{"start":0.0,"end":4.5,"text":"..."}]}. Keep start/end relative to 0.`;
 
         const body = {
           contents: [
@@ -964,7 +991,7 @@
                     blob: state.videoFile,
                     mimeType: state.videoFile.type || "video/mp4",
                     offset: 0,
-                    duration: state.duration || 76.5
+                    duration: state.duration || 63.4
                   }
                 ];
 
@@ -1156,7 +1183,14 @@
 
         el.presetBoyBtn.addEventListener("click", () => applyVoicePreset("boy"));
         el.presetGirlBtn.addEventListener("click", () => applyVoicePreset("girl"));
-        el.testVoiceBtn.addEventListener("click", () => speakBurmese("မင်္ဂလာပါ၊ ဒါက မြန်မာ Auto-Dub စမ်းသပ်သံ ဖြစ်ပါတယ်။"));
+        el.testVoiceBtn.addEventListener("click", () => {
+          if (state.dubAudio && state.customAudioUrl) {
+            state.dubAudio.currentTime = 0;
+            state.dubAudio.play().catch(() => {});
+            return;
+          }
+          speakBurmese("မင်္ဂလာပါ၊ ဒါက မြန်မာ Auto-Dub ဇာတ်ကြောင်းပြော စမ်းသပ်သံ ဖြစ်ပါတယ်။");
+        });
 
         el.origVolRange.addEventListener("input", () => {
           state.origVol = Number(el.origVolRange.value) / 100;
@@ -1167,6 +1201,7 @@
         el.rateRange.addEventListener("input", () => {
           state.rate = Number(el.rateRange.value);
           el.rateLabel.textContent = state.rate.toFixed(2) + "x";
+          if (state.dubAudio) state.dubAudio.playbackRate = state.rate;
         });
 
         el.pickAudioBtn.addEventListener("click", () => el.audioInput.click());
@@ -1175,7 +1210,23 @@
           if (!f) return;
           if (state.customAudioUrl) URL.revokeObjectURL(state.customAudioUrl);
           state.customAudioUrl = URL.createObjectURL(f);
-          el.customAudioLabel.textContent = f.name;
+          state.dubAudio = new Audio(state.customAudioUrl);
+          state.dubAudio.playbackRate = state.rate;
+          el.customAudioLabel.textContent = `${f.name} (Auto-Dub ဦးစားပေး)`;
+          el.clearAudioBtn.style.display = "inline-flex";
+          if ("speechSynthesis" in window) {
+            try { window.speechSynthesis.cancel(); } catch (_) {}
+          }
+        });
+
+        el.clearAudioBtn.addEventListener("click", () => {
+          syncCustomAudioPause();
+          if (state.customAudioUrl) URL.revokeObjectURL(state.customAudioUrl);
+          state.customAudioUrl = "";
+          state.dubAudio = null;
+          el.audioInput.value = "";
+          el.customAudioLabel.textContent = "ကိုယ်ပိုင် MP3/WAV မြန်မာအသံဖိုင် မထည့်ရသေးပါ";
+          el.clearAudioBtn.style.display = "none";
         });
 
         el.tabAiBtn.addEventListener("click", () => switchTab("ai"));
@@ -1232,7 +1283,16 @@
         });
         el.videoPlayer.addEventListener("loadeddata", clearCodecError);
         el.videoPlayer.addEventListener("canplay", clearCodecError);
-        el.videoPlayer.addEventListener("playing", clearCodecError);
+        el.videoPlayer.addEventListener("playing", () => {
+          clearCodecError();
+          syncCustomAudioPlay();
+        });
+        el.videoPlayer.addEventListener("seeked", () => {
+          state.lastSpokenIndex = -1;
+          if (state.dubAudio && state.customAudioUrl) {
+            state.dubAudio.currentTime = el.videoPlayer.currentTime || 0;
+          }
+        });
         el.videoPlayer.addEventListener("error", () => {
           if (el.videoPlayer.readyState === 0) {
             el.codecErrorBanner.classList.add("show");
@@ -1245,7 +1305,12 @@
           if (idx >= 0) {
             el.subOverlay.style.display = "block";
             el.subOverlay.textContent = state.cues[idx].text;
-            if (el.autoDubToggle.checked && !el.videoPlayer.paused && idx !== state.lastSpokenIndex) {
+            if (
+              el.autoDubToggle.checked &&
+              !state.customAudioUrl &&
+              !el.videoPlayer.paused &&
+              idx !== state.lastSpokenIndex
+            ) {
               state.lastSpokenIndex = idx;
               speakBurmese(state.cues[idx].text);
             }
@@ -1255,9 +1320,15 @@
         });
 
         el.videoPlayer.addEventListener("pause", () => {
+          syncCustomAudioPause();
           if ("speechSynthesis" in window) {
             try { window.speechSynthesis.cancel(); } catch (_) {}
           }
+        });
+
+        el.videoPlayer.addEventListener("ended", () => {
+          syncCustomAudioPause();
+          if (state.dubAudio) state.dubAudio.currentTime = 0;
         });
 
         if ("speechSynthesis" in window) {
