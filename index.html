@@ -154,7 +154,7 @@
       <button id="aiSubBtn" class="btn success">🤖 AI စာတန်းထုတ်</button>
     </div>
 
-    <div id="statusBox">Mic မသုံးပါ — MP3/WAV ခွဲထည့်ပြီး AI စာတန်းထုတ် သို့မဟုတ် .SRT/.TXT တင်နိုင်ပါသည်။</div>
+    <div id="statusBox">Mic မသုံးပါ — MP3/WAV သို့မဟုတ် MP4 ထည့်ပြီး AI စာတန်းထုတ် သို့မဟုတ် .SRT/.TXT တင်နိုင်ပါသည်။</div>
 
     <label>တစ်ပုဒ် ကြာချိန် (Auto Cue Step): <span id="stepText">3.5s</span></label>
     <input id="stepRange" type="range" min="1.5" max="8" step="0.5" value="3.5" />
@@ -229,6 +229,8 @@
 
     let subtitles = [];
     let syncOffset = 0;
+    let cachedAudio = null;
+    let cachedVideo = null;
 
     function setStatus(msg) { statusBox.textContent = msg; }
 
@@ -243,9 +245,17 @@
       return cues;
     }
 
-    async function fileToBase64(file) {
+    async function readFileBufferSafe(file) {
       const buf = await file.arrayBuffer();
-      const bytes = new Uint8Array(buf);
+      return {
+        name: file.name,
+        type: file.type || "application/octet-stream",
+        buffer: buf
+      };
+    }
+
+    function bufferToBase64(buffer) {
+      const bytes = new Uint8Array(buffer);
       let binary = "";
       const chunkSize = 0x8000;
       for (let i = 0; i < bytes.length; i += chunkSize) {
@@ -303,7 +313,7 @@
       }));
     }
 
-    document.getElementById("videoInput").addEventListener("change", (e) => {
+    document.getElementById("videoInput").addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
       video.src = URL.createObjectURL(file);
@@ -313,15 +323,27 @@
       document.getElementById("vidVolText").textContent = "0%";
       subtitles = [];
       subOverlay.textContent = "";
-      setStatus("ဗီဒီယို တင်ပြီးပါပြီ (" + file.name + ")");
+      try {
+        cachedVideo = await readFileBufferSafe(file);
+        setStatus("ဗီဒီယို တင်ပြီးပါပြီ (" + file.name + ")");
+      } catch (_) {
+        cachedVideo = null;
+        setStatus("ဗီဒီယို ပြသနိုင်ပေမဲ့ AI ဖတ်ခွင့် မရပါ — Download/Movies ထဲ ရွှေ့ပြီး ပြန်ရွေးပါ");
+      }
     });
 
-    document.getElementById("audioInput").addEventListener("change", (e) => {
+    document.getElementById("audioInput").addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
       customAudio.src = URL.createObjectURL(file);
       customAudio.volume = parseFloat(document.getElementById("audVolRange").value);
-      setStatus("အသံဖိုင် ထည့်ပြီးပါပြီ (" + file.name + ")");
+      try {
+        cachedAudio = await readFileBufferSafe(file);
+        setStatus("အသံဖိုင် ထည့်ပြီးပါပြီ (" + file.name + ")");
+      } catch (_) {
+        cachedAudio = null;
+        setStatus("အသံဖိုင် ဖတ်ခွင့် မရပါ — Download/Movies ထဲ ရွှေ့ပြီး ပြန်ရွေးပါ");
+      }
     });
 
     video.addEventListener("play", () => {
@@ -442,12 +464,10 @@
     }
 
     aiSubBtn.addEventListener("click", async () => {
-      const videoFile = document.getElementById("videoInput").files?.[0];
-      const audioFile = document.getElementById("audioInput").files?.[0];
-      const mediaFile = audioFile || videoFile;
       const endpointOrKey = geminiKeyInput.value.trim();
+      const cached = cachedAudio || cachedVideo;
 
-      if (!mediaFile) {
+      if (!cached) {
         setStatus("အရင် MP3/WAV သို့မဟုတ် MP4 ဖိုင်တစ်ခု ရွေးပါ");
         return;
       }
@@ -457,11 +477,11 @@
       }
 
       aiSubBtn.disabled = true;
-      setStatus("ဖိုင်ဖတ်ပြီး AI ဆီ ပို့နေပါပြီ...");
+      setStatus("ဖိုင်ပြင်ဆင်ပြီး AI ဆီ ပို့နေပါပြီ...");
 
       try {
-        const base64Data = await fileToBase64(mediaFile);
-        const mimeType = mediaFile.type || (audioFile ? "audio/mpeg" : "video/mp4");
+        const base64Data = bufferToBase64(cached.buffer);
+        const mimeType = cached.type || "audio/mpeg";
         const prompt =
           "ဗီဒီယို/အသံထဲက ပြောစကားကို နားထောင်ပြီး မြန်မာစာတန်း (Myanmar Unicode) အဖြစ် စက္ကန့်အလိုက် ခွဲပေးပါ။ " +
           'JSON array သီးသန့် ပြန်ပေးပါ: [{"start":0,"end":3.5,"text":"..."}]';
