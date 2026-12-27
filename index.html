@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Myanmar Subtitle Studio v3 (AI + Fallback)</title>
+  <title>Myanmar Subtitle Studio v3 (AI + No Mic)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -154,7 +154,7 @@
       <button id="aiSubBtn" class="btn success">🤖 AI စာတန်းထုတ်</button>
     </div>
 
-    <div id="statusBox">Mic မသုံးပါ — MP4/MP3 ထည့်ပြီး AI စာတန်းထုတ် သို့မဟုတ် .SRT/.TXT တင်နိုင်ပါသည်။</div>
+    <div id="statusBox">Mic မသုံးပါ — MP3/WAV ခွဲထည့်ပြီး AI စာတန်းထုတ် သို့မဟုတ် .SRT/.TXT တင်နိုင်ပါသည်။</div>
 
     <label>တစ်ပုဒ် ကြာချိန် (Auto Cue Step): <span id="stepText">3.5s</span></label>
     <input id="stepRange" type="range" min="1.5" max="8" step="0.5" value="3.5" />
@@ -243,13 +243,15 @@
       return cues;
     }
 
-    function fileToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
+    async function fileToBase64(file) {
+      const buf = await file.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      let binary = "";
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
     }
 
     function parseAiSubtitles(rawText, duration = 30) {
@@ -446,7 +448,7 @@
       const endpointOrKey = geminiKeyInput.value.trim();
 
       if (!mediaFile) {
-        setStatus("အရင် MP4 သို့မဟုတ် MP3/WAV ဖိုင်တစ်ခု ရွေးပါ");
+        setStatus("အရင် MP3/WAV သို့မဟုတ် MP4 ဖိုင်တစ်ခု ရွေးပါ");
         return;
       }
       if (!endpointOrKey) {
@@ -455,7 +457,7 @@
       }
 
       aiSubBtn.disabled = true;
-      setStatus("AI ဆီ ပို့ပြီး မြန်မာစာတန်း ထုတ်နေပါပြီ...");
+      setStatus("ဖိုင်ဖတ်ပြီး AI ဆီ ပို့နေပါပြီ...");
 
       try {
         const base64Data = await fileToBase64(mediaFile);
@@ -487,7 +489,10 @@
         renderList();
         setStatus(`AI (${label}) က စာတန်း ${subtitles.length} ပုဒ် ထုတ်ပေးပြီးပါပြီ`);
       } catch (err) {
-        const msg = err?.message || err?.toString?.() || "HTTP 404";
+        const msg =
+          err?.message ||
+          err?.target?.error?.message ||
+          (err instanceof Event ? `File/Network ${err.type}` : String(err));
         setStatus(`AI စာတန်း မရပါ (${msg}) — .SRT/.TXT တင်ပြီး ဆက်သုံးနိုင်ပါတယ်`);
       } finally {
         aiSubBtn.disabled = false;
