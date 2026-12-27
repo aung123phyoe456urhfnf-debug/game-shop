@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Myanmar Subtitle Studio v3</title>
+  <title>Myanmar Subtitle Studio v3 (No Mic)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -96,7 +96,7 @@
     }
     label { font-size: 12px; color: #cbd5e1; display: block; margin-top: 8px; }
     input[type="range"] { width: 100%; margin-top: 4px; accent-color: #0ea5e9; }
-    input[type="number"], textarea, select {
+    input[type="number"], textarea {
       width: 100%;
       background: #0f172a;
       border: 1px solid #334155;
@@ -140,11 +140,17 @@
       <label for="audioInput" class="btn warn" style="margin:0;">+ MP3/WAV ထည့်မယ်</label>
       <input id="audioInput" type="file" accept="audio/*" style="display:none;" />
 
-      <button id="autoCaptionBtn" class="btn success">✨ Auto စာတန်းထိုး</button>
+      <label for="srtInput" class="btn secondary" style="margin:0;">.SRT/.TXT တင်မယ်</label>
+      <input id="srtInput" type="file" accept=".srt,.txt" style="display:none;" />
+
+      <button id="autoCueBtn" class="btn success">⚡ Auto Cue ခွဲမယ်</button>
       <button id="exportSrtBtn" class="btn secondary">.SRT ထုတ်မယ်</button>
     </div>
 
-    <div id="statusBox">ဗီဒီယိုထည့်ပြီး Auto စာတန်းထိုး ကို နှိပ်နိုင်ပါသည်။</div>
+    <div id="statusBox">Mic မသုံးပါ — MP4 ထည့်ပြီး Auto Cue ခွဲခြင်း သို့မဟုတ် .SRT/.TXT တင်နိုင်ပါသည်။</div>
+
+    <label>တစ်ပုဒ် ကြာချိန် (Auto Cue Step): <span id="stepText">3.5s</span></label>
+    <input id="stepRange" type="range" min="1.5" max="8" step="0.5" value="3.5" />
 
     <label>Video Size (Aspect Ratio):</label>
     <div class="row" style="margin-top:4px;">
@@ -210,12 +216,10 @@
     const coverBar = document.getElementById("coverBar");
     const subList = document.getElementById("subList");
     const statusBox = document.getElementById("statusBox");
-    const autoCaptionBtn = document.getElementById("autoCaptionBtn");
+    const stepRange = document.getElementById("stepRange");
 
     let subtitles = [];
     let syncOffset = 0;
-    let recognition = null;
-    let isRecognizing = false;
 
     function setStatus(msg) { statusBox.textContent = msg; }
 
@@ -228,14 +232,6 @@
         t = end;
       }
       return cues;
-    }
-
-    function ensureBlankCuesFallback() {
-      if (!subtitles.length) {
-        const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 30;
-        subtitles = buildBlankCues(dur, 3.5);
-        renderList();
-      }
     }
 
     document.getElementById("videoInput").addEventListener("change", (e) => {
@@ -267,7 +263,6 @@
     });
     video.addEventListener("pause", () => {
       if (customAudio.src) customAudio.pause();
-      if (isRecognizing && recognition) recognition.stop();
     });
     video.addEventListener("seeked", () => {
       if (customAudio.src) customAudio.currentTime = video.currentTime;
@@ -275,9 +270,65 @@
 
     video.addEventListener("loadedmetadata", () => {
       if (!subtitles.length) {
-        subtitles = buildBlankCues(video.duration || 30, 3.5);
+        const step = parseFloat(stepRange.value) || 3.5;
+        subtitles = buildBlankCues(video.duration || 30, step);
         renderList();
       }
+    });
+
+    stepRange.addEventListener("input", (e) => {
+      const step = parseFloat(e.target.value) || 3.5;
+      document.getElementById("stepText").textContent = step + "s";
+    });
+
+    document.getElementById("autoCueBtn").addEventListener("click", () => {
+      const step = parseFloat(stepRange.value) || 3.5;
+      const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 30;
+      subtitles = buildBlankCues(dur, step);
+      renderList();
+      setStatus(`Mic မသုံးဘဲ ${subtitles.length} ပုဒ် ခွဲပေးပြီးပါပြီ — အောက်မှာ မြန်မာစာတန်း ထည့်ပါ`);
+    });
+
+    document.getElementById("srtInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const raw = await file.text();
+
+      const parseTime = (str) => {
+        const m = str.trim().match(/(\d+):(\d+):(\d+)[,.](\d+)/);
+        if (!m) return 0;
+        return (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]) + (+m[4]) / 1000;
+      };
+
+      const blocks = raw.replace(/\r/g, "").split(/\n\s*\n/).filter(Boolean);
+      const parsed = [];
+
+      for (const b of blocks) {
+        const lines = b.split("\n").map((l) => l.trim()).filter(Boolean);
+        const timeLine = lines.find((l) => l.includes("-->"));
+        if (timeLine) {
+          const [a, bTime] = timeLine.split("-->");
+          const text = lines.filter((l) => l !== timeLine && !/^\d+$/.test(l)).join("\n");
+          parsed.push({ start: Number(parseTime(a).toFixed(1)), end: Number(parseTime(bTime).toFixed(1)), text });
+        }
+      }
+
+      if (parsed.length) {
+        subtitles = parsed;
+      } else {
+        const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const step = parseFloat(stepRange.value) || 3.5;
+        const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : lines.length * step;
+        const seg = dur / Math.max(lines.length, 1);
+        subtitles = lines.map((text, i) => ({
+          start: Number((i * seg).toFixed(1)),
+          end: Number(Math.min(dur, (i + 1) * seg).toFixed(1)),
+          text
+        }));
+      }
+
+      renderList();
+      setStatus(`စာတန်း ${subtitles.length} ပုဒ် တင်ပြီးပါပြီ (Mic မသုံးပါ)`);
     });
 
     document.querySelectorAll(".ratio-btn").forEach((btn) => {
@@ -353,74 +404,6 @@
       });
     });
 
-    autoCaptionBtn.addEventListener("click", () => {
-      if (isRecognizing && recognition) {
-        recognition.stop();
-        isRecognizing = false;
-        autoCaptionBtn.textContent = "✨ Auto စာတန်းထိုး";
-        setStatus("Auto စာတန်းထိုး ရပ်လိုက်ပါပြီ");
-        return;
-      }
-
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        ensureBlankCuesFallback();
-        setStatus("ဒီ browser မှာ SpeechRecognition မရပါ — အောက်က အကွက်တွေမှာ ကိုယ်တိုင်ရိုက်ထည့်ပါ");
-        return;
-      }
-
-      // Allow speaker/video audio if user hasn't uploaded separate audio
-      if (!customAudio.src && video.muted) {
-        video.muted = false;
-        video.volume = 0.6;
-        document.getElementById("vidVolRange").value = 0.6;
-        document.getElementById("vidVolText").textContent = "60%";
-      }
-
-      recognition = new SR();
-      recognition.lang = "my-MM";
-      recognition.continuous = true;
-      recognition.interimResults = true;
-
-      recognition.onresult = (event) => {
-        const last = event.results[event.results.length - 1];
-        if (!last || !last[0]) return;
-        const transcript = last[0].transcript.trim();
-        subOverlay.textContent = transcript;
-        if (last.isFinal && transcript) {
-          const start = Number(video.currentTime.toFixed(1));
-          const end = Number((start + 3.5).toFixed(1));
-          subtitles.push({ start, end, text: transcript });
-          subtitles.sort((a, b) => a.start - b.start);
-          renderList();
-          setStatus("ထည့်ပြီး: " + transcript);
-        }
-      };
-
-      recognition.onerror = (ev) => {
-        isRecognizing = false;
-        autoCaptionBtn.textContent = "✨ Auto စာတန်းထိုး";
-        ensureBlankCuesFallback();
-        setStatus("Auto စာတန်း မရပါ (" + (ev.error || "error") + ") — အကွက်တွေ ခွဲပေးထားပါတယ်");
-      };
-
-      recognition.onend = () => {
-        isRecognizing = false;
-        autoCaptionBtn.textContent = "✨ Auto စာတန်းထိုး";
-      };
-
-      try {
-        recognition.start();
-        isRecognizing = true;
-        autoCaptionBtn.textContent = "⏹ ရပ်မယ်";
-        if (video.paused) video.play().catch(() => {});
-        setStatus("နားထောင်ပြီး စာတန်းထိုးနေပါပြီ (မထွက်ရင် အောက်က list မှာ ရိုက်ထည့်ပါ)...");
-      } catch (err) {
-        ensureBlankCuesFallback();
-        setStatus("Mic/Speech စတင်မရပါ — အောက်က အကွက်တွေမှာ ဆက်ထည့်ပါ");
-      }
-    });
-
     function renderList() {
       subList.innerHTML = "";
       subtitles.forEach((s, i) => {
@@ -456,7 +439,8 @@
 
     document.getElementById("addSubBtn").addEventListener("click", () => {
       const t = Number(video.currentTime.toFixed(1)) || 0;
-      subtitles.push({ start: t, end: Number((t + 3.5).toFixed(1)), text: "" });
+      const step = parseFloat(stepRange.value) || 3.5;
+      subtitles.push({ start: t, end: Number((t + step).toFixed(1)), text: "" });
       renderList();
     });
 
