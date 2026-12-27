@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Myanmar Subtitle Studio v3 (No Mic)</title>
+  <title>Myanmar Subtitle Studio v3 (AI + No Mic)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -41,6 +41,7 @@
     .btn.danger { background: #ef4444; }
     .btn.success { background: #10b981; }
     .btn.warn { background: #f59e0b; color: #0f172a; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .ratio-btn.active { outline: 2px solid #38bdf8; background: #0369a1; }
 
     .player-wrap {
@@ -96,7 +97,7 @@
     }
     label { font-size: 12px; color: #cbd5e1; display: block; margin-top: 8px; }
     input[type="range"] { width: 100%; margin-top: 4px; accent-color: #0ea5e9; }
-    input[type="number"], textarea {
+    input[type="number"], input[type="password"], textarea {
       width: 100%;
       background: #0f172a;
       border: 1px solid #334155;
@@ -143,11 +144,16 @@
       <label for="srtInput" class="btn secondary" style="margin:0;">.SRT/.TXT တင်မယ်</label>
       <input id="srtInput" type="file" accept=".srt,.txt" style="display:none;" />
 
-      <button id="autoCueBtn" class="btn success">⚡ Auto Cue ခွဲမယ်</button>
+      <button id="autoCueBtn" class="btn secondary">⚡ Auto Cue ခွဲမယ်</button>
       <button id="exportSrtBtn" class="btn secondary">.SRT ထုတ်မယ်</button>
     </div>
 
-    <div id="statusBox">Mic မသုံးပါ — MP4 ထည့်ပြီး Auto Cue ခွဲခြင်း သို့မဟုတ် .SRT/.TXT တင်နိုင်ပါသည်။</div>
+    <input id="geminiKeyInput" type="password" placeholder="Gemini API Key (သို့မဟုတ် Proxy Endpoint URL)" style="margin-top:8px;" />
+    <div class="row" style="margin-top:8px;">
+      <button id="aiSubBtn" class="btn success">🤖 AI စာတန်းထုတ်</button>
+    </div>
+
+    <div id="statusBox">Mic မသုံးပါ — MP4/MP3 ထည့်ပြီး AI စာတန်းထုတ် သို့မဟုတ် .SRT/.TXT တင်နိုင်ပါသည်။</div>
 
     <label>တစ်ပုဒ် ကြာချိန် (Auto Cue Step): <span id="stepText">3.5s</span></label>
     <input id="stepRange" type="range" min="1.5" max="8" step="0.5" value="3.5" />
@@ -217,6 +223,8 @@
     const subList = document.getElementById("subList");
     const statusBox = document.getElementById("statusBox");
     const stepRange = document.getElementById("stepRange");
+    const aiSubBtn = document.getElementById("aiSubBtn");
+    const geminiKeyInput = document.getElementById("geminiKeyInput");
 
     let subtitles = [];
     let syncOffset = 0;
@@ -232,6 +240,64 @@
         t = end;
       }
       return cues;
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function parseAiSubtitles(rawText, duration = 30) {
+      try {
+        const cleaned = rawText.replace(/```json|```/gi, "").trim();
+        const jsonMatch = cleaned.match(/\[[\s\S]*\]/);
+        if (jsonMatch) {
+          const arr = JSON.parse(jsonMatch[0]);
+          if (Array.isArray(arr) && arr.length) {
+            return arr.map((item, i) => ({
+              start: Number(item.start ?? i * 3.5),
+              end: Number(item.end ?? (i + 1) * 3.5),
+              text: String(item.text ?? "").trim()
+            }));
+          }
+        }
+      } catch (_) {}
+
+      const blocks = rawText.replace(/\r/g, "").split(/\n\s*\n/).filter(Boolean);
+      const srtCues = [];
+      const toSec = (t) => {
+        const m = t.trim().match(/(\d+):(\d+):(\d+)[,.](\d+)/);
+        return m ? (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]) + (+m[4]) / 1000 : 0;
+      };
+      for (const b of blocks) {
+        const lines = b.split("\n").map((l) => l.trim()).filter(Boolean);
+        const tl = lines.find((l) => l.includes("-->"));
+        if (tl) {
+          const [a, c] = tl.split("-->");
+          srtCues.push({
+            start: Number(toSec(a).toFixed(1)),
+            end: Number(toSec(c).toFixed(1)),
+            text: lines.filter((l) => l !== tl && !/^\d+$/.test(l)).join("\n")
+          });
+        }
+      }
+      if (srtCues.length) return srtCues;
+
+      const lines = rawText
+        .replace(/```[\s\S]*?```/g, "")
+        .split(/\r?\n/)
+        .map((l) => l.replace(/^\s*\d+[\).\s-]*/, "").trim())
+        .filter(Boolean);
+      const seg = duration / Math.max(lines.length, 1);
+      return lines.map((text, i) => ({
+        start: Number((i * seg).toFixed(1)),
+        end: Number(Math.min(duration, (i + 1) * seg).toFixed(1)),
+        text
+      }));
     }
 
     document.getElementById("videoInput").addEventListener("change", (e) => {
@@ -329,6 +395,70 @@
 
       renderList();
       setStatus(`စာတန်း ${subtitles.length} ပုဒ် တင်ပြီးပါပြီ (Mic မသုံးပါ)`);
+    });
+
+    aiSubBtn.addEventListener("click", async () => {
+      const videoFile = document.getElementById("videoInput").files?.[0];
+      const audioFile = document.getElementById("audioInput").files?.[0];
+      const mediaFile = audioFile || videoFile;
+      const endpointOrKey = geminiKeyInput.value.trim();
+
+      if (!mediaFile) {
+        setStatus("အရင် MP4 သို့မဟုတ် MP3/WAV ဖိုင်တစ်ခု ရွေးပါ");
+        return;
+      }
+      if (!endpointOrKey) {
+        setStatus("Gemini API Key သို့မဟုတ် Proxy Endpoint URL ထည့်ပါ");
+        return;
+      }
+
+      aiSubBtn.disabled = true;
+      setStatus("AI ဆီ ပို့ပြီး မြန်မာစာတန်း ထုတ်နေပါပြီ...");
+
+      try {
+        const base64Data = await fileToBase64(mediaFile);
+        const mimeType = mediaFile.type || (audioFile ? "audio/mpeg" : "video/mp4");
+        const prompt =
+          "ဗီဒီယို/အသံထဲက ပြောစကားကို နားထောင်ပြီး မြန်မာစာတန်း (Myanmar Unicode) အဖြစ် စက္ကန့်အလိုက် ခွဲပေးပါ။ " +
+          'JSON array သီးသန့် ပြန်ပေးပါ: [{"start":0,"end":3.5,"text":"..."}]';
+
+        const isUrl = /^https?:\/\//i.test(endpointOrKey);
+        const url = isUrl
+          ? endpointOrKey
+          : `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(endpointOrKey)}`;
+
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [
+                  { text: prompt },
+                  { inline_data: { mime_type: mimeType, data: base64Data } }
+                ]
+              }
+            ],
+            generationConfig: { responseMimeType: "application/json" }
+          })
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const rawText =
+          data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("\n") ||
+          data?.text ||
+          "";
+
+        const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 30;
+        subtitles = parseAiSubtitles(rawText, dur);
+        renderList();
+        setStatus(`AI က စာတန်း ${subtitles.length} ပုဒ် ထုတ်ပေးပြီးပါပြီ — အချိန်ပဲ နည်းနည်းညှိပါ`);
+      } catch (err) {
+        setStatus(`AI စာတန်း မရပါ (${err.message}) — .SRT/.TXT တင်ပြီး ဆက်သုံးနိုင်ပါတယ်`);
+      } finally {
+        aiSubBtn.disabled = false;
+      }
     });
 
     document.querySelectorAll(".ratio-btn").forEach((btn) => {
