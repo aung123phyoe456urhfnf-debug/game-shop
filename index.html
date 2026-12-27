@@ -60,6 +60,8 @@
       height: 100%;
       display: block;
       object-fit: contain;
+      position: relative;
+      z-index: 1;
     }
     #coverBar {
       position: absolute;
@@ -73,6 +75,7 @@
       border-radius: 8px;
       pointer-events: none;
       display: none;
+      z-index: 2;
     }
     #subOverlay {
       position: absolute;
@@ -88,7 +91,8 @@
       pointer-events: none;
       padding: 4px 8px;
       border-radius: 8px;
-      background: rgba(0, 0, 0, 0.5);
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 3;
     }
     label { font-size: 12px; color: #cbd5e1; display: block; margin-top: 8px; }
     input[type="range"] { width: 100%; margin-top: 4px; accent-color: #0ea5e9; }
@@ -140,7 +144,7 @@
       <button id="exportSrtBtn" class="btn secondary">.SRT ထုတ်မယ်</button>
     </div>
 
-    <div id="statusBox">ဗီဒီယိုထည့်ပြီး Play/Auto စာတန်းထိုး ကို သုံးနိုင်ပါသည်။</div>
+    <div id="statusBox">ဗီဒီယိုထည့်ပြီး Auto စာတန်းထိုး ကို နှိပ်နိုင်ပါသည်။</div>
 
     <label>Video Size (Aspect Ratio):</label>
     <div class="row" style="margin-top:4px;">
@@ -164,7 +168,7 @@
     <label>ထည့်ထားတဲ့ အသံဖိုင် Volume (Audio File): <span id="audVolText">100%</span></label>
     <input id="audVolRange" type="range" min="0" max="1" step="0.05" value="1" />
 
-    <label>အသံနဲ့ စာတန်း Sync Offset (စာတန်း ရှေ့/နောက် ညှိရန်): <span id="offsetText">0.0s</span></label>
+    <label>အသံနဲ့ စာတန်း Sync Offset: <span id="offsetText">0.0s</span></label>
     <input id="offsetRange" type="range" min="-5" max="5" step="0.2" value="0" />
 
     <label>မြန်မာစာတန်း အရွယ်အစား: <span id="sizeText">18px</span></label>
@@ -190,7 +194,7 @@
     <div class="row" style="justify-content:space-between;">
       <h1 style="margin:0;">စာတန်းနှင့် အချိန်ညှိစာရင်း</h1>
       <div class="row">
-        <button id="shiftAllBtn" class="btn secondary" style="padding:6px 9px; font-size:11.5px;">Offset ကို စာရင်းထဲ ထည့်</button>
+        <button id="shiftAllBtn" class="btn secondary" style="padding:6px 9px; font-size:11.5px;">Offset ထည့်</button>
         <button id="addSubBtn" class="btn secondary" style="padding:6px 9px; font-size:11.5px;">+ ထပ်ထည့်</button>
         <button id="clearSubBtn" class="btn danger" style="padding:6px 9px; font-size:11.5px;">အကုန်ရှင်း</button>
       </div>
@@ -206,6 +210,7 @@
     const coverBar = document.getElementById("coverBar");
     const subList = document.getElementById("subList");
     const statusBox = document.getElementById("statusBox");
+    const autoCaptionBtn = document.getElementById("autoCaptionBtn");
 
     let subtitles = [];
     let syncOffset = 0;
@@ -225,6 +230,14 @@
       return cues;
     }
 
+    function ensureBlankCuesFallback() {
+      if (!subtitles.length) {
+        const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 30;
+        subtitles = buildBlankCues(dur, 3.5);
+        renderList();
+      }
+    }
+
     document.getElementById("videoInput").addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -233,6 +246,7 @@
       video.volume = 0;
       document.getElementById("vidVolRange").value = 0;
       document.getElementById("vidVolText").textContent = "0%";
+      subtitles = [];
       subOverlay.textContent = "";
       setStatus("ဗီဒီယို တင်ပြီးပါပြီ (" + file.name + ")");
     });
@@ -242,10 +256,9 @@
       if (!file) return;
       customAudio.src = URL.createObjectURL(file);
       customAudio.volume = parseFloat(document.getElementById("audVolRange").value);
-      setStatus("အသံဖိုင် ထည့်ပြီးပါပြီ (" + file.name + ") — ဗီဒီယို Play နှိပ်ရင် အတူလိုက်ဖွင့်ပါမယ်");
+      setStatus("အသံဖိုင် ထည့်ပြီးပါပြီ (" + file.name + ")");
     });
 
-    // Keep audio synced with video play/pause/seek
     video.addEventListener("play", () => {
       if (customAudio.src) {
         customAudio.currentTime = video.currentTime;
@@ -267,7 +280,6 @@
       }
     });
 
-    // Aspect ratio switcher
     document.querySelectorAll(".ratio-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".ratio-btn").forEach((b) => b.classList.remove("active"));
@@ -341,45 +353,72 @@
       });
     });
 
-    // Browser speech recognition (best-effort auto captioning while playing)
-    document.getElementById("autoCaptionBtn").addEventListener("click", () => {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        setStatus("ဒီ browser မှာ Auto Speech မရပါ — အောက်က အကွက်တွေမှာ ကိုယ်တိုင်ရိုက်ထည့်/ညှိပါ");
-        return;
-      }
+    autoCaptionBtn.addEventListener("click", () => {
       if (isRecognizing && recognition) {
         recognition.stop();
         isRecognizing = false;
+        autoCaptionBtn.textContent = "✨ Auto စာတန်းထိုး";
         setStatus("Auto စာတန်းထိုး ရပ်လိုက်ပါပြီ");
         return;
       }
+
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        ensureBlankCuesFallback();
+        setStatus("ဒီ browser မှာ SpeechRecognition မရပါ — အောက်က အကွက်တွေမှာ ကိုယ်တိုင်ရိုက်ထည့်ပါ");
+        return;
+      }
+
+      // Allow speaker/video audio if user hasn't uploaded separate audio
+      if (!customAudio.src && video.muted) {
+        video.muted = false;
+        video.volume = 0.6;
+        document.getElementById("vidVolRange").value = 0.6;
+        document.getElementById("vidVolText").textContent = "60%";
+      }
+
       recognition = new SR();
       recognition.lang = "my-MM";
       recognition.continuous = true;
-      recognition.interimResults = false;
+      recognition.interimResults = true;
 
       recognition.onresult = (event) => {
         const last = event.results[event.results.length - 1];
         if (!last || !last[0]) return;
         const transcript = last[0].transcript.trim();
-        const start = Number(video.currentTime.toFixed(1));
-        const end = Number((start + 3.5).toFixed(1));
-        subtitles.push({ start, end, text: transcript });
-        subtitles.sort((a, b) => a.start - b.start);
-        renderList();
-        setStatus("ဖမ်းယူပြီး: " + transcript);
+        subOverlay.textContent = transcript;
+        if (last.isFinal && transcript) {
+          const start = Number(video.currentTime.toFixed(1));
+          const end = Number((start + 3.5).toFixed(1));
+          subtitles.push({ start, end, text: transcript });
+          subtitles.sort((a, b) => a.start - b.start);
+          renderList();
+          setStatus("ထည့်ပြီး: " + transcript);
+        }
       };
-      recognition.onerror = () => {
-        isRecognizing = false;
-        setStatus("Mic/Speech ခွင့်ပြုချက် သို့မဟုတ် my-MM မရပါ — manual cue တွေနဲ့ ဆက်ညှိပါ");
-      };
-      recognition.onend = () => { isRecognizing = false; };
 
-      isRecognizing = true;
-      recognition.start();
-      if (video.paused) video.play().catch(() => {});
-      setStatus("နားထောင်ပြီး စာတန်းထိုးနေပါပြီ (ရပ်လိုရင် ထပ်နှိပ်ပါ)...");
+      recognition.onerror = (ev) => {
+        isRecognizing = false;
+        autoCaptionBtn.textContent = "✨ Auto စာတန်းထိုး";
+        ensureBlankCuesFallback();
+        setStatus("Auto စာတန်း မရပါ (" + (ev.error || "error") + ") — အကွက်တွေ ခွဲပေးထားပါတယ်");
+      };
+
+      recognition.onend = () => {
+        isRecognizing = false;
+        autoCaptionBtn.textContent = "✨ Auto စာတန်းထိုး";
+      };
+
+      try {
+        recognition.start();
+        isRecognizing = true;
+        autoCaptionBtn.textContent = "⏹ ရပ်မယ်";
+        if (video.paused) video.play().catch(() => {});
+        setStatus("နားထောင်ပြီး စာတန်းထိုးနေပါပြီ (မထွက်ရင် အောက်က list မှာ ရိုက်ထည့်ပါ)...");
+      } catch (err) {
+        ensureBlankCuesFallback();
+        setStatus("Mic/Speech စတင်မရပါ — အောက်က အကွက်တွေမှာ ဆက်ထည့်ပါ");
+      }
     });
 
     function renderList() {
@@ -412,7 +451,7 @@
       document.getElementById("offsetRange").value = 0;
       document.getElementById("offsetText").textContent = "0.0s";
       renderList();
-      setStatus("Offset ကို စာတန်းအချိန်ထဲ အပြီးထည့်ပြီးပါပြီ");
+      setStatus("Offset ကို စာတန်းထဲ ထည့်ပြီးပါပြီ");
     });
 
     document.getElementById("addSubBtn").addEventListener("click", () => {
