@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Myanmar Subtitle Studio v3 (AI + No Mic)</title>
+  <title>Myanmar Subtitle Studio v3 (Complete)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -145,27 +145,30 @@
       <label for="srtInput" class="btn secondary" style="margin:0;">.SRT/.TXT တင်မယ်</label>
       <input id="srtInput" type="file" accept=".srt,.txt" style="display:none;" />
 
-      <button id="autoCueBtn" class="btn secondary">⚡ Auto Cue ခွဲမယ်</button>
-      <button id="exportSrtBtn" class="btn secondary">.SRT ထုတ်မယ်</button>
+      <button id="autoCueBtn" class="btn secondary" type="button">⚡ Auto Cue ခွဲမယ်</button>
+      <button id="saveLocalBtn" class="btn secondary" type="button">💾 Save</button>
+      <button id="exportSrtBtn" class="btn secondary" type="button">.SRT ထုတ်မယ်</button>
+      <button id="exportVideoBtn" class="btn success" type="button">🎥 Video Export</button>
     </div>
 
     <input id="geminiKeyInput" type="password" placeholder="Gemini API Key (သို့မဟုတ် Proxy Endpoint URL)" style="margin-top:8px;" />
     <div class="row" style="margin-top:8px;">
-      <button id="aiSubBtn" class="btn success">🤖 AI စာတန်းထုတ်</button>
+      <button id="aiSubBtn" class="btn success" type="button">🤖 AI စာတန်းထုတ်</button>
     </div>
 
     <div id="statusBox">Mic မသုံးပါ — MP3/WAV သို့မဟုတ် MP4 ထည့်ပြီး AI စာတန်းထုတ် သို့မဟုတ် .SRT/.TXT တင်နိုင်ပါသည်။</div>
+    <div id="exportProgress" class="small" style="margin-top:6px;"></div>
 
     <label>တစ်ပုဒ် ကြာချိန် (Auto Cue Step): <span id="stepText">3.5s</span></label>
     <input id="stepRange" type="range" min="1.5" max="8" step="0.5" value="3.5" />
 
     <label>Video Size (Aspect Ratio):</label>
     <div class="row" style="margin-top:4px;">
-      <button class="btn secondary ratio-btn" data-ratio="auto">Auto</button>
-      <button class="btn secondary ratio-btn active" data-ratio="9 / 16">9:16</button>
-      <button class="btn secondary ratio-btn" data-ratio="16 / 9">16:9</button>
-      <button class="btn secondary ratio-btn" data-ratio="4 / 5">4:5</button>
-      <button class="btn secondary ratio-btn" data-ratio="1 / 1">1:1</button>
+      <button class="btn secondary ratio-btn" data-ratio="auto" type="button">Auto</button>
+      <button class="btn secondary ratio-btn active" data-ratio="9 / 16" type="button">9:16</button>
+      <button class="btn secondary ratio-btn" data-ratio="16 / 9" type="button">16:9</button>
+      <button class="btn secondary ratio-btn" data-ratio="4 / 5" type="button">4:5</button>
+      <button class="btn secondary ratio-btn" data-ratio="1 / 1" type="button">1:1</button>
     </div>
 
     <div class="player-wrap" id="playerWrap">
@@ -207,9 +210,9 @@
     <div class="row" style="justify-content:space-between;">
       <h1 style="margin:0;">စာတန်းနှင့် အချိန်ညှိစာရင်း</h1>
       <div class="row">
-        <button id="shiftAllBtn" class="btn secondary" style="padding:6px 9px; font-size:11.5px;">Offset ထည့်</button>
-        <button id="addSubBtn" class="btn secondary" style="padding:6px 9px; font-size:11.5px;">+ ထပ်ထည့်</button>
-        <button id="clearSubBtn" class="btn danger" style="padding:6px 9px; font-size:11.5px;">အကုန်ရှင်း</button>
+        <button id="shiftAllBtn" class="btn secondary" style="padding:6px 9px; font-size:11.5px;" type="button">Offset ထည့်</button>
+        <button id="addSubBtn" class="btn secondary" style="padding:6px 9px; font-size:11.5px;" type="button">+ ထပ်ထည့်</button>
+        <button id="clearSubBtn" class="btn danger" style="padding:6px 9px; font-size:11.5px;" type="button">အကုန်ရှင်း</button>
       </div>
     </div>
     <div id="subList"></div>
@@ -223,16 +226,33 @@
     const coverBar = document.getElementById("coverBar");
     const subList = document.getElementById("subList");
     const statusBox = document.getElementById("statusBox");
+    const exportProgress = document.getElementById("exportProgress");
     const stepRange = document.getElementById("stepRange");
     const aiSubBtn = document.getElementById("aiSubBtn");
+    const exportVideoBtn = document.getElementById("exportVideoBtn");
     const geminiKeyInput = document.getElementById("geminiKeyInput");
 
+    const STORAGE_KEY = "subtitle_studio_v3_draft";
     let subtitles = [];
     let syncOffset = 0;
     let cachedAudio = null;
     let cachedVideo = null;
 
     function setStatus(msg) { statusBox.textContent = msg; }
+
+    function saveDraft(silent = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          subtitles,
+          syncOffset,
+          step: stepRange.value,
+          keyOrUrl: geminiKeyInput.value
+        }));
+        if (!silent) setStatus("Browser ထဲမှာ Draft သိမ်းပြီးပါပြီ");
+      } catch (_) {
+        if (!silent) setStatus("Draft သိမ်းလို့မရပါ (storage full/private mode)");
+      }
+    }
 
     function buildBlankCues(duration, step = 3.5) {
       const cues = [];
@@ -247,11 +267,7 @@
 
     async function readFileBufferSafe(file) {
       const buf = await file.arrayBuffer();
-      return {
-        name: file.name,
-        type: file.type || "application/octet-stream",
-        buffer: buf
-      };
+      return { name: file.name, type: file.type || "application/octet-stream", buffer: buf };
     }
 
     function bufferToBase64(buffer) {
@@ -377,7 +393,8 @@
       const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 30;
       subtitles = buildBlankCues(dur, step);
       renderList();
-      setStatus(`Mic မသုံးဘဲ ${subtitles.length} ပုဒ် ခွဲပေးပြီးပါပြီ — အောက်မှာ မြန်မာစာတန်း ထည့်ပါ`);
+      saveDraft(true);
+      setStatus(`Mic မသုံးဘဲ ${subtitles.length} ပုဒ် ခွဲပေးပြီးပါပြီ`);
     });
 
     document.getElementById("srtInput").addEventListener("change", async (e) => {
@@ -419,10 +436,11 @@
       }
 
       renderList();
-      setStatus(`စာတန်း ${subtitles.length} ပုဒ် တင်ပြီးပါပြီ (Mic မသုံးပါ)`);
+      saveDraft(true);
+      setStatus(`စာတန်း ${subtitles.length} ပုဒ် တင်ပြီးပါပြီ`);
     });
 
-    async function callGeminiWithFallback(keyOrUrl, payload) {
+    async function callGeminiWithFallback(keyOrUrl, payload, meta = {}) {
       const isUrl = /^https?:\/\//i.test(keyOrUrl);
       if (isUrl) {
         const res = await fetch(keyOrUrl, {
@@ -460,6 +478,31 @@
           }
         }
       }
+
+      const interactionsUrls = [
+        `https://generativelanguage.googleapis.com/v1beta/interactions?key=${encodeURIComponent(keyOrUrl)}`,
+        "https://generativelanguage.googleapis.com/v1beta/interactions"
+      ];
+      for (const url of interactionsUrls) {
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...(url.includes("key=") ? {} : { "x-goog-api-key": keyOrUrl })
+            },
+            body: JSON.stringify({
+              model: "gemini-2.5-flash",
+              input: `${meta.prompt || ""}\nMIME: ${meta.mimeType || "audio/mpeg"}`
+            })
+          });
+          if (res.ok) return { data: await res.json(), label: "interactions" };
+          errors.push(`interactions -> HTTP ${res.status}`);
+        } catch (e) {
+          errors.push(`interactions -> ${e?.message || "Network"}`);
+        }
+      }
+
       throw new Error(errors.slice(-4).join(" | ") || "HTTP 404");
     }
 
@@ -498,15 +541,17 @@
           generationConfig: { responseMimeType: "application/json" }
         };
 
-        const { data, label } = await callGeminiWithFallback(endpointOrKey, payload);
+        const { data, label } = await callGeminiWithFallback(endpointOrKey, payload, { prompt, mimeType });
         const rawText =
           data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("\n") ||
+          data?.outputs?.map((o) => o.text || "").join("\n") ||
           data?.text ||
           "";
 
         const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 30;
         subtitles = parseAiSubtitles(rawText, dur);
         renderList();
+        saveDraft(true);
         setStatus(`AI (${label}) က စာတန်း ${subtitles.length} ပုဒ် ထုတ်ပေးပြီးပါပြီ`);
       } catch (err) {
         const msg =
@@ -597,20 +642,57 @@
       subtitles.forEach((s, i) => {
         const div = document.createElement("div");
         div.className = "sub-item";
-        div.innerHTML = `
-          <div class="time-row">
-            <span class="small">#${i + 1} စ:</span>
-            <input type="number" step="0.5" value="${s.start}" onchange="subtitles[${i}].start=parseFloat(this.value)||0" />
-            <span class="small">ဆုံး:</span>
-            <input type="number" step="0.5" value="${s.end}" onchange="subtitles[${i}].end=parseFloat(this.value)||0" />
-            <button class="btn secondary" style="padding:4px 7px; font-size:11px;" onclick="subtitles[${i}].start=Number(video.currentTime.toFixed(1));renderList();">Now</button>
-            <button class="btn danger" style="padding:4px 8px; font-size:11px;" onclick="subtitles.splice(${i},1);renderList();">ဖျက်</button>
-          </div>
-          <textarea rows="2" placeholder="မြန်မာစာတန်း ထည့်ပါ..." oninput="subtitles[${i}].text=this.value">${s.text}</textarea>
-        `;
+
+        const timeRow = document.createElement("div");
+        timeRow.className = "time-row";
+
+        const labelStart = document.createElement("span");
+        labelStart.className = "small";
+        labelStart.textContent = `#${i + 1} စ:`;
+
+        const startInput = document.createElement("input");
+        startInput.type = "number";
+        startInput.step = "0.5";
+        startInput.value = s.start;
+        startInput.onchange = () => { subtitles[i].start = parseFloat(startInput.value) || 0; };
+
+        const labelEnd = document.createElement("span");
+        labelEnd.className = "small";
+        labelEnd.textContent = "ဆုံး:";
+
+        const endInput = document.createElement("input");
+        endInput.type = "number";
+        endInput.step = "0.5";
+        endInput.value = s.end;
+        endInput.onchange = () => { subtitles[i].end = parseFloat(endInput.value) || 0; };
+
+        const nowBtn = document.createElement("button");
+        nowBtn.type = "button";
+        nowBtn.className = "btn secondary";
+        nowBtn.style.cssText = "padding:4px 7px; font-size:11px;";
+        nowBtn.textContent = "Now";
+        nowBtn.onclick = () => { subtitles[i].start = Number(video.currentTime.toFixed(1)); renderList(); };
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn danger";
+        delBtn.style.cssText = "padding:4px 8px; font-size:11px;";
+        delBtn.textContent = "ဖျက်";
+        delBtn.onclick = () => { subtitles.splice(i, 1); renderList(); };
+
+        const ta = document.createElement("textarea");
+        ta.rows = 2;
+        ta.placeholder = "မြန်မာစာတန်း ထည့်ပါ...";
+        ta.value = s.text;
+        ta.oninput = () => { subtitles[i].text = ta.value; };
+
+        timeRow.append(labelStart, startInput, labelEnd, endInput, nowBtn, delBtn);
+        div.append(timeRow, ta);
         subList.appendChild(div);
       });
     }
+
+    document.getElementById("saveLocalBtn").addEventListener("click", () => saveDraft(false));
 
     document.getElementById("shiftAllBtn").addEventListener("click", () => {
       subtitles = subtitles.map((s) => ({
@@ -622,6 +704,7 @@
       document.getElementById("offsetRange").value = 0;
       document.getElementById("offsetText").textContent = "0.0s";
       renderList();
+      saveDraft(true);
       setStatus("Offset ကို စာတန်းထဲ ထည့်ပြီးပါပြီ");
     });
 
@@ -636,6 +719,7 @@
       subtitles = [];
       subOverlay.textContent = "";
       renderList();
+      saveDraft(true);
     });
 
     function toSrtTime(sec) {
@@ -654,6 +738,174 @@
       a.download = "myanmar-subtitles.srt";
       a.click();
     });
+
+    function pickMimeType() {
+      if (typeof MediaRecorder === "undefined") return "";
+      const candidates = [
+        "video/mp4;codecs=avc1,mp4a.40.2",
+        "video/webm;codecs=vp9,opus",
+        "video/webm;codecs=vp8,opus",
+        "video/webm"
+      ];
+      return candidates.find((t) => MediaRecorder.isTypeSupported(t)) || "";
+    }
+
+    function wrapLines(ctx, text, maxWidth) {
+      const paragraphs = String(text || "").split("\n");
+      const lines = [];
+      for (const p of paragraphs) {
+        const words = p.split(/\s+/).filter(Boolean);
+        if (!words.length) { lines.push(""); continue; }
+        let current = words[0];
+        for (let i = 1; i < words.length; i++) {
+          const test = current + " " + words[i];
+          if (ctx.measureText(test).width <= maxWidth) current = test;
+          else { lines.push(current); current = words[i]; }
+        }
+        lines.push(current);
+      }
+      return lines;
+    }
+
+    exportVideoBtn.addEventListener("click", async () => {
+      if (!video.src) {
+        setStatus("အရင် MP4 ဗီဒီယို ထည့်ပါ");
+        return;
+      }
+      if (typeof MediaRecorder === "undefined") {
+        setStatus("ဒီ browser မှာ Video Export မရပါ — .SRT ထုတ်ပြီး CapCut မှာ ပေါင်းပါ");
+        return;
+      }
+
+      exportVideoBtn.disabled = true;
+      exportProgress.textContent = "Export ပြင်ဆင်နေပါပြီ...";
+
+      const canvas = document.createElement("canvas");
+      const ratioAttr = document.querySelector(".ratio-btn.active")?.dataset.ratio || "9 / 16";
+
+      let outW = 720, outH = 1280;
+      if (ratioAttr === "16 / 9") { outW = 1280; outH = 720; }
+      else if (ratioAttr === "4 / 5") { outW = 864; outH = 1080; }
+      else if (ratioAttr === "1 / 1") { outW = 1080; outH = 1080; }
+      else if (ratioAttr === "auto" && video.videoWidth && video.videoHeight) {
+        outW = video.videoWidth;
+        outH = video.videoHeight;
+      }
+
+      canvas.width = outW;
+      canvas.height = outH;
+      const ctx = canvas.getContext("2d");
+
+      const canvasStream = canvas.captureStream(30);
+      const mimeType = pickMimeType();
+      const recorder = new MediaRecorder(canvasStream, mimeType ? { mimeType } : undefined);
+      const chunks = [];
+      recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+      const prevTime = video.currentTime;
+      const wasPaused = video.paused;
+      video.pause();
+      video.currentTime = 0;
+      if (customAudio.src) { customAudio.pause(); customAudio.currentTime = 0; }
+
+      let rafId = 0;
+      const drawFrame = () => {
+        ctx.fillStyle = "#000";
+        ctx.fillRect(0, 0, outW, outH);
+
+        if (video.videoWidth && video.videoHeight) {
+          const scale = Math.min(outW / video.videoWidth, outH / video.videoHeight);
+          const dw = video.videoWidth * scale;
+          const dh = video.videoHeight * scale;
+          ctx.drawImage(video, (outW - dw) / 2, (outH - dh) / 2, dw, dh);
+        }
+
+        if (document.getElementById("toggleCover").checked) {
+          const topPct = parseFloat(document.getElementById("coverTopRange").value) || 72;
+          const hPx = parseFloat(document.getElementById("coverHRange").value) || 44;
+          const barY = (outH * topPct) / 100;
+          const barH = Math.max(24, hPx * (outH / 640));
+          ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+          ctx.fillRect(outW * 0.05, barY, outW * 0.9, barH);
+        }
+
+        const t = video.currentTime + syncOffset;
+        const active = subtitles.find((s) => t >= s.start && t <= s.end);
+        if (active && active.text) {
+          const sizePx = parseFloat(document.getElementById("sizeRange").value) || 18;
+          const scaledSize = Math.round(sizePx * (outW / 360));
+          const bottomPct = parseFloat(document.getElementById("subPosRange").value) || 10;
+
+          ctx.font = `700 ${scaledSize}px "Noto Sans Myanmar", sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
+
+          const lines = wrapLines(ctx, active.text, outW * 0.84);
+          const lineHeight = scaledSize * 1.45;
+          const baseBottom = outH * (1 - bottomPct / 100);
+          const boxH = lines.length * lineHeight + 16;
+
+          ctx.fillStyle = "rgba(0, 0, 0, 0.62)";
+          ctx.fillRect(outW * 0.06, baseBottom - boxH + 6, outW * 0.88, boxH);
+
+          ctx.fillStyle = "#ffffff";
+          lines.reverse().forEach((line, idx) => {
+            ctx.fillText(line, outW / 2, baseBottom - idx * lineHeight);
+          });
+        }
+
+        const dur = video.duration || 1;
+        exportProgress.textContent = `Exporting... ${Math.min(100, Math.round((video.currentTime / dur) * 100))}%`;
+
+        if (!video.ended && !video.paused) rafId = requestAnimationFrame(drawFrame);
+      };
+
+      recorder.start();
+      await video.play();
+      if (customAudio.src) customAudio.play().catch(() => {});
+      rafId = requestAnimationFrame(drawFrame);
+
+      await new Promise((resolve) => { video.onended = () => resolve(); });
+      cancelAnimationFrame(rafId);
+      drawFrame();
+      recorder.stop();
+      await new Promise((resolve) => { recorder.onstop = () => resolve(); });
+
+      const blobType = recorder.mimeType || "video/webm";
+      const ext = blobType.includes("mp4") ? "mp4" : "webm";
+      const blob = new Blob(chunks, { type: blobType });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `myanmar-subtitle-export.${ext}`;
+      a.click();
+
+      video.currentTime = prevTime;
+      if (!wasPaused) video.play().catch(() => {});
+      exportProgress.textContent = `ပြီးပါပြီ — myanmar-subtitle-export.${ext} download ဆွဲပြီးပါပြီ`;
+      exportVideoBtn.disabled = false;
+    });
+
+    (() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (Array.isArray(d.subtitles) && d.subtitles.length) {
+          subtitles = d.subtitles;
+          renderList();
+        }
+        if (typeof d.syncOffset === "number") {
+          syncOffset = d.syncOffset;
+          document.getElementById("offsetRange").value = syncOffset;
+          document.getElementById("offsetText").textContent = (syncOffset >= 0 ? "+" : "") + syncOffset.toFixed(1) + "s";
+        }
+        if (d.keyOrUrl) geminiKeyInput.value = d.keyOrUrl;
+        if (d.step) {
+          stepRange.value = d.step;
+          document.getElementById("stepText").textContent = d.step + "s";
+        }
+      } catch (_) {}
+    })();
   </script>
 </body>
 </html>
