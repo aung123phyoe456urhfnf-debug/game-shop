@@ -142,8 +142,7 @@
       width: 56px;
       height: 56px;
       border-radius: 12px;
-
-display: grid;
+      display: grid;
       place-items: center;
       font-weight: 900;
       font-size: 13px;
@@ -275,8 +274,7 @@ display: grid;
     .btn { border: 0; border-radius: 9px; padding: 10px 12px; font-weight: 700; cursor: pointer; color: #fff; }
     .btn-green { background: var(--green); }
     .btn-blue { background: var(--blue); }
-
-.btn-gray { background: #374151; }
+    .btn-gray { background: #374151; }
     .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
     .btn-full { width: 100%; padding: 13px; font-size: 15px; border-radius: 12px; }
     .ban-warning {
@@ -433,8 +431,7 @@ display: grid;
     .nav-btn {
       border: 0;
       background: transparent;
-
-color: var(--muted);
+      color: var(--muted);
       font-size: 10px;
       font-weight: 700;
       cursor: pointer;
@@ -568,7 +565,7 @@ color: var(--muted);
   <main class="container">
     <div id="dbErrorBanner" class="banner-err"></div>
 
-<section id="homeScreen" class="screen active">
+    <section id="homeScreen" class="screen active">
       <div class="notice-box">
         <div class="notice-title">ငွေလွှဲဖတ်ရန် သတိပေးချက်</div>
         WavePay (<strong>09 691215288</strong>) သို့ ငွေလွှဲပြီး Receipt ပုံထည့်၍ Order တင်ပါ။ <strong>KBZ မရသေးပါ။</strong> AI ဖြင့်ပြုပြင်ထားသော/အတု Receipt ပုံများဖြင့် တင်ပါက အကောင့် <strong>Ban</strong> ခံရမည်။
@@ -649,8 +646,7 @@ color: var(--muted);
       </div>
 
       <div class="loyalty-card">
-
-<div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
           <div style="font-weight:800;font-size:15px;">☆ Loyalty</div>
           <div class="muted">Member · 0%</div>
         </div>
@@ -730,8 +726,7 @@ color: var(--muted);
         <label for="regPhone">Phone Number</label>
         <input id="regPhone" type="tel" placeholder="09 691215288" required />
         <label for="regEmail">Email</label>
-
-<input id="regEmail" type="email" placeholder="name@gmail.com" required />
+        <input id="regEmail" type="email" placeholder="name@gmail.com" required />
         <label for="regPassword">Password</label>
         <input id="regPassword" type="password" minlength="6" required />
         <label for="regRetypePassword">Retype Password</label>
@@ -789,8 +784,7 @@ color: var(--muted);
         </div>
         <input id="playerIdInput" type="text" placeholder="ဥပမာ 123456789 (1234) / @username" required />
         <div style="background:#ffffff;color:#111827;border-radius:14px;padding:14px 16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800;">
-
-<span id="orderSummaryText">CapCut · Pro 1 Month</span>
+          <span id="orderSummaryText">CapCut · Pro 1 Month</span>
           <span id="orderPriceText" style="color:#1d4ed8;white-space:nowrap;">18,000 Ks</span>
         </div>
         <label for="orderReceiptInput">Receipt ပုံ (Required)</label>
@@ -865,8 +859,7 @@ color: var(--muted);
         <div class="logo-preview-row">
           <div class="logo-preview-box" id="admLogoPreview">APK</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-
-<input type="file" id="admLogoFile" accept="image/*" class="file-sr" />
+            <input type="file" id="admLogoFile" accept="image/*" class="file-sr" />
             <label for="admLogoFile" class="btn btn-blue" style="cursor:pointer;">Logo ပုံရွေးရန်</label>
             <button type="button" class="btn btn-danger" id="admResetLogoBtn">Reset</button>
           </div>
@@ -929,20 +922,33 @@ color: var(--muted);
     const WAVE_PHONE = '09 691215288';
 
     const FALLBACK_PACKAGES = [
-      { id: 1, game: 'Mobile Legends', name: 'Weekly Pass', price_mmk: 8450 },
-      { id: 2, game: 'Mobile Legends', name: '86 Diamonds', price_mmk: 5800 },
-      { id: 3, game: 'Mobile Legends', name: '172 Diamonds', price_mmk: 11600 },
-
-{ id: 4, game: 'Mobile Legends', name: 'Twilight Pass', price_mmk: 45320 },
-      { id: 5, game: 'PUBG Mobile', name: '60 UC', price_mmk: 4200 },
-      { id: 6, game: 'PUBG Mobile', name: '325 UC', price_mmk: 21500 },
-      { id: 7, game: 'Honor Of Kings', name: '80 Tokens', price_mmk: 4500 },
-      { id: 8, game: 'Magic Chess Go Go', name: 'Weekly Pass', price_mmk: 6500 },
-      { id: 9, game: 'Free Fire Global', name: '100 Diamonds', price_mmk: 3900 },
-      { id: 10, game: 'Clash Of Clans', name: 'Gold Pass', price_mmk: 24500 },
-      { id: 11, game: 'Roblox', name: '400 Robux', price_mmk: 21000 },
-      { id: 12, game: 'Telegram', name: 'Premium 1M', price_mmk: 18500 },
-      { id: 13, game: 'CapCut', name: 'Pro 1 Month', price_mmk: 18000 }
+      { id: 1, game: 'Mobile Legends', name: '50 + 50 First Recharge', price_mmk: 4600 },
+      { id: 2, game: 'Mobile Legends', name: '150 + 150 First Recharge', price_mmk: 13760 },
+      { id: 3, game: 'Mobile Legends', name: '250 + 250 First Recharge', price_mmk: 22230 },
+      { id: 4, game: 'Mobile Legends', name: '500 + 500 First Recharge', price_mmk: 45470 },
+      { id: 5, game: 'Mobile Legends', name: '86 Diamonds', price_mmk: 7070 },
+      { id: 6, game: 'Mobile Legends', name: '172 Diamonds', price_mmk: 14130 },
+      { id: 7, game: 'Mobile Legends', name: '257 Diamonds', price_mmk: 20720 },
+      { id: 8, game: 'Mobile Legends', name: '343 Diamonds', price_mmk: 29150 },
+      { id: 9, game: 'Mobile Legends', name: '429 Diamonds', price_mmk: 36100 },
+      { id: 10, game: 'Mobile Legends', name: '514 Diamonds', price_mmk: 43910 },
+      { id: 11, game: 'Mobile Legends', name: '600 Diamonds', price_mmk: 51320 },
+      { id: 12, game: 'Mobile Legends', name: '706 Diamonds', price_mmk: 55340 },
+      { id: 13, game: 'Mobile Legends', name: '878 Diamonds', price_mmk: 71680 },
+      { id: 14, game: 'PUBG Mobile', name: '60 UC', price_mmk: 5400 },
+      { id: 15, game: 'PUBG Mobile', name: '120 UC', price_mmk: 10700 },
+      { id: 16, game: 'PUBG Mobile', name: '325 UC', price_mmk: 26800 },
+      { id: 17, game: 'PUBG Mobile', name: '660 UC', price_mmk: 53400 },
+      { id: 18, game: 'PUBG Mobile', name: '1320 UC', price_mmk: 106800 },
+      { id: 19, game: 'PUBG Mobile', name: '1800 UC', price_mmk: 133400 },
+      { id: 20, game: 'PUBG Mobile', name: '3850 UC', price_mmk: 266700 },
+      { id: 21, game: 'Honor Of Kings', name: '80 Tokens', price_mmk: 4500 },
+      { id: 22, game: 'Magic Chess Go Go', name: 'Weekly Pass', price_mmk: 6500 },
+      { id: 23, game: 'Free Fire Global', name: '100 Diamonds', price_mmk: 3900 },
+      { id: 24, game: 'Clash Of Clans', name: 'Gold Pass', price_mmk: 24500 },
+      { id: 25, game: 'Roblox', name: '400 Robux', price_mmk: 21000 },
+      { id: 26, game: 'Telegram', name: 'Premium 1M', price_mmk: 18500 },
+      { id: 27, game: 'CapCut', name: 'Pro 1 Month', price_mmk: 18000 }
     ];
 
     const ICON_STYLES = {
@@ -1017,8 +1023,7 @@ color: var(--muted);
       orderSubmitBtn: $('orderSubmitBtn'),
       tgModal: $('tgModal'),
       authModal: $('authModal'),
-
-authTitle: $('authTitle'),
+      authTitle: $('authTitle'),
       registerForm: $('registerForm'),
       otpVerifyForm: $('otpVerifyForm'),
       otpTargetBanner: $('otpTargetBanner'),
@@ -1082,10 +1087,10 @@ authTitle: $('authTitle'),
     function renderLogo() {
       const saved = localStorage.getItem('gs_logo') || '';
       if (el.logoHomeBtn) {
-        el.logoHomeBtn.innerHTML = saved ? <img src="${saved}" alt="Logo" /> : 'APK';
+        el.logoHomeBtn.innerHTML = saved ? `<img src="${saved}" alt="Logo" />` : 'APK';
       }
       if (el.admLogoPreview) {
-        el.admLogoPreview.innerHTML = state.draftLogo ? <img src="${state.draftLogo}" alt="Preview" /> : 'APK';
+        el.admLogoPreview.innerHTML = state.draftLogo ? `<img src="${state.draftLogo}" alt="Preview" />` : 'APK';
       }
     }
 
@@ -1096,13 +1101,13 @@ authTitle: $('authTitle'),
         return {
           text: (custom.short || game.slice(0, 3)).toUpperCase(),
           bg: custom.bg || 'linear-gradient(135deg,#2563eb,#7c3aed)',
-          sold: ${state.packages.filter((p) => p.game === game).length} pkgs
+          sold: `${state.packages.filter((p) => p.game === game).length} pkgs`
         };
       }
       return {
         text: game.slice(0, 3).toUpperCase(),
         bg: 'linear-gradient(135deg,#374151,#6b7280)',
-        sold: ${state.packages.filter((p) => p.game === game).length} pkgs
+        sold: `${state.packages.filter((p) => p.game === game).length} pkgs`
       };
     }
 
@@ -1117,7 +1122,7 @@ authTitle: $('authTitle'),
     function maskEmail(email) {
       const [user, domain] = String(email || '').split('@');
       if (!domain) return email;
-      return ${user.slice(0, 3)}****@${domain};
+      return `${user.slice(0, 3)}****@${domain}`;
     }
 
     function openSuccess(msg) {
@@ -1130,11 +1135,11 @@ authTitle: $('authTitle'),
       if (!saved) return;
       if (el.acctNameText) el.acctNameText.textContent = saved.username || 'Aung2012';
       if (el.acctAvatar) el.acctAvatar.textContent = (saved.username || 'A').slice(0, 1).toUpperCase();
-      if (el.acctSubText) el.acctSubText.textContent = ${saved.phone || WAVE_PHONE} · ${saved.email || 'WavePay'};
+      if (el.acctSubText) el.acctSubText.textContent = `${saved.phone || WAVE_PHONE} · ${saved.email || 'WavePay'}`;
       if (el.acctVerifyBadge) el.acctVerifyBadge.textContent = saved.verified ? 'Email ✓ ⌄' : 'Unverified ⌄';
     }
 
-function showBanner(msg) {
+    function showBanner(msg) {
       if (!el.banner) return;
       el.banner.style.display = 'block';
       el.banner.textContent = msg;
@@ -1142,7 +1147,7 @@ function showBanner(msg) {
 
     function showScreen(name) {
       ['home', 'detail', 'history', 'account'].forEach((k) => {
-        const node = $(${k}Screen);
+        const node = $(`${k}Screen`);
         if (node) node.classList.toggle('active', k === name);
       });
       $('navShop')?.classList.toggle('active', name === 'home' || name === 'detail');
@@ -1152,17 +1157,17 @@ function showBanner(msg) {
     }
 
     async function sbFetch(path, options = {}) {
-      const res = await fetch(${SUPABASE_URL}/rest/v1/${path}, {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
         ...options,
         headers: {
           apikey: SUPABASE_ANON_KEY,
-          Authorization: Bearer ${SUPABASE_ANON_KEY},
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
           'Content-Type': 'application/json',
           Prefer: 'return=representation',
           ...(options.headers || {})
         }
       });
-      if (!res.ok) throw new Error((await res.text()) || HTTP ${res.status});
+      if (!res.ok) throw new Error((await res.text()) || `HTTP ${res.status}`);
       return res.json();
     }
 
@@ -1178,8 +1183,8 @@ function showBanner(msg) {
       el.gamesGrid.innerHTML = games.length ? games.map((game) => {
         const meta = getGameMeta(game);
         const customImg = state.customIcons[game];
-        const iconHtml = customImg ? <img src="${customImg}" alt="${game}" /> : meta.text;
-        return 
+        const iconHtml = customImg ? `<img src="${customImg}" alt="${game}" />` : meta.text;
+        return `
           <button type="button" class="product-card" data-game="${game}">
             <div class="prod-icon" style="background:${meta.bg};">${iconHtml}</div>
             <div class="prod-info">
@@ -1187,7 +1192,7 @@ function showBanner(msg) {
               <div class="prod-sub">${meta.sold}</div>
             </div>
           </button>
-        ;
+        `;
       }).join('') : '<div class="muted">Game icon မရှိပါ။ Admin > Game Icons ထဲမှ အသစ်ထည့်နိုင်ပါသည်။</div>';
       el.gamesGrid.querySelectorAll('[data-game]').forEach((b) => on(b, 'click', () => openGameDetail(b.dataset.game)));
     }
@@ -1196,7 +1201,7 @@ function showBanner(msg) {
       state.selectedGame = game;
       state.selectedTab = 'all';
       if (el.detailTitle) el.detailTitle.textContent = game;
-      if (el.detailBannerTitle) el.detailBannerTitle.textContent = ${game.toUpperCase()} PRICE LIST;
+      if (el.detailBannerTitle) el.detailBannerTitle.textContent = `${game.toUpperCase()} PRICE LIST`;
       document.querySelectorAll('#pkgTabs .tab-btn').forEach((t, i) => t.classList.toggle('active', i === 0));
       renderPackages();
       showScreen('detail');
@@ -1209,19 +1214,18 @@ function showBanner(msg) {
         if (p.game !== state.selectedGame) return false;
         if (q && !String(p.name).toLowerCase().includes(q)) return false;
         if (state.selectedTab === '2x') return String(p.name).toLowerCase().includes('diamond') || String(p.name).toLowerCase().includes('uc');
-        if (state.selectedTab === 'other') return String(p.name).toLowerCase().includes('pass')  String(p.name).toLowerCase().includes('premium')  String(p.name).toLowerCase().includes('pro');
+        if (state.selectedTab === 'other') return String(p.name).toLowerCase().includes('pass') || String(p.name).toLowerCase().includes('premium') || String(p.name).toLowerCase().includes('pro');
         return true;
       });
       el.packagesGrid.innerHTML = items.length ? items.map((p) => `
         <button type="button" class="pkg-tile" data-pkg-id="${p.id}">
-
-<div>
+          <div>
             <span class="pkg-badge">Instant Delivery</span>
             <div style="font-size:12px;font-weight:700;">${p.name}</div>
           </div>
           <div class="pkg-price">${getPrice(p).toLocaleString()} Ks</div>
         </button>
-      ).join('') : '<div class="muted">Package မတွေ့ပါ။</div>';
+      `).join('') : '<div class="muted">Package မတွေ့ပါ။</div>';
 
       el.packagesGrid.querySelectorAll('[data-pkg-id]').forEach((btn) => {
         on(btn, 'click', () => {
@@ -1236,8 +1240,8 @@ function showBanner(msg) {
             const savedId = localStorage.getItem('gs_saved_id') || '';
             if (savedId && !el.playerIdInput.value) el.playerIdInput.value = savedId;
           }
-          if (el.orderSummaryText) el.orderSummaryText.textContent = ${pkg.game} · ${pkg.name} (${state.selectedRegion});
-          if (el.orderPriceText) el.orderPriceText.textContent = ${getPrice(pkg).toLocaleString()} Ks;
+          if (el.orderSummaryText) el.orderSummaryText.textContent = `${pkg.game} · ${pkg.name} (${state.selectedRegion})`;
+          if (el.orderPriceText) el.orderPriceText.textContent = `${getPrice(pkg).toLocaleString()} Ks`;
           if (el.confirmInfoCheck) el.confirmInfoCheck.checked = false;
           el.orderModal?.classList.add('open');
         });
@@ -1248,15 +1252,15 @@ function showBanner(msg) {
       if (el.orderCount) el.orderCount.textContent = state.orders.length;
       if (el.historyTitle) el.historyTitle.textContent = 'အော်ဒါများ';
       if (el.ordersList) {
-        el.ordersList.innerHTML = state.orders.length ? state.orders.map((o) => 
+        el.ordersList.innerHTML = state.orders.length ? state.orders.map((o) => `
           <div class="order-row">
             <div>
-              <div style="font-weight:700;font-size:13px;">${o.game  ''} - ${o.package_name  ''}</div>
-              <div class="muted">ID/Username: ${o.player_id} · ${Number(o.price  0).toLocaleString()} MMK · Receipt: ${o.receipt_name  'Missing'}</div>
+              <div style="font-weight:700;font-size:13px;">${o.game || ''} - ${o.package_name || ''}</div>
+              <div class="muted">ID/Username: ${o.player_id} · ${Number(o.price || 0).toLocaleString()} MMK · Receipt: ${o.receipt_name || 'Missing'}</div>
             </div>
             <span class="badge">${o.status || 'pending'}</span>
           </div>
-        ).join('') : '<div class="muted">မှတ်တမ်း မရှိသေးပါ။</div>';
+        `).join('') : '<div class="muted">မှတ်တမ်း မရှိသေးပါ။</div>';
       }
     }
 
@@ -1278,7 +1282,7 @@ function showBanner(msg) {
           renderGames();
         }
       } catch (err) {
-        showBanner(Live DB error — local price list ပြနေသည်: ${err.message}`);
+        showBanner(`Live DB error — local price list ပြနေသည်: ${err.message}`);
       }
     }
 
@@ -1303,8 +1307,7 @@ function showBanner(msg) {
     }
 
     async function notifyTelegramOrder(caption, receiptFile) {
-
-const { token, chatId } = getTgConfig();
+      const { token, chatId } = getTgConfig();
       if (!token || !chatId) return false;
       try {
         const fd = new FormData();
@@ -1313,7 +1316,7 @@ const { token, chatId } = getTgConfig();
         if (receiptFile) fd.append('photo', receiptFile);
         const endpoint = receiptFile ? 'sendPhoto' : 'sendMessage';
         if (!receiptFile) fd.append('text', caption);
-        const res = await fetch(https://api.telegram.org/bot${token}/${endpoint}, { method: 'POST', body: fd });
+        const res = await fetch(`https://api.telegram.org/bot${token}/${endpoint}`, { method: 'POST', body: fd });
         const data = await res.json();
         return !!data.ok;
       } catch (_) {
@@ -1344,20 +1347,20 @@ const { token, chatId } = getTgConfig();
 
     function fillAdminGameSelect() {
       const games = getAllGamesList();
-      el.admGameSelect.innerHTML = games.map((g) => <option value="${g}">${g}</option>).join('');
-      el.admGameSelect.value = state.selectedGame  games[0]  'Mobile Legends';
+      el.admGameSelect.innerHTML = games.map((g) => `<option value="${g}">${g}</option>`).join('');
+      el.admGameSelect.value = state.selectedGame || games[0] || 'Mobile Legends';
     }
 
     function renderAdminItems() {
       const game = el.admGameSelect.value;
       const items = state.packages.filter((p) => p.game === game);
-      el.admItemsList.innerHTML = items.length ? items.map((p) => 
+      el.admItemsList.innerHTML = items.length ? items.map((p) => `
         <div class="admin-item-row">
           <div style="min-width:0;flex:1;"><div style="font-size:13px;font-weight:700;">${p.name}</div></div>
           <input type="number" min="0" value="${getPrice(p)}" data-edit-id="${p.id}" style="width:104px;padding:6px 8px;color:#facc15;font-weight:700;" />
           <button type="button" class="btn btn-danger" data-del-id="${p.id}">✕</button>
         </div>
-      ).join('') : '<div class="muted">Item မရှိသေးပါ။</div>';
+      `).join('') : '<div class="muted">Item မရှိသေးပါ။</div>';
     }
 
     on(el.admItemsList, 'change', (e) => {
@@ -1375,7 +1378,7 @@ const { token, chatId } = getTgConfig();
       saveLocalPackages();
       try {
         if (!String(id).startsWith('local_')) {
-          await sbFetch(packages?id=eq.${encodeURIComponent(id)}, { method: 'DELETE' });
+          await sbFetch(`packages?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
         }
       } catch (_) {}
       renderAdminItems();
@@ -1386,9 +1389,9 @@ const { token, chatId } = getTgConfig();
 
     function renderNewIconPreview() {
       if (!el.newIconPreview) return;
-      const shortTxt = (el.newIconShortText?.value  '').trim().toUpperCase()  'NEW';
+      const shortTxt = (el.newIconShortText?.value || '').trim().toUpperCase() || 'NEW';
       el.newIconPreview.innerHTML = state.draftNewIconImg
-        ? <img src="${state.draftNewIconImg}" alt="New Icon" />
+        ? `<img src="${state.draftNewIconImg}" alt="New Icon" />`
         : shortTxt;
     }
 
@@ -1400,10 +1403,10 @@ const { token, chatId } = getTgConfig();
         const isHidden = hidden.has(g);
         const meta = getGameMeta(g);
         const customImg = state.customIcons[g];
-        const thumbHtml = customImg ? <img src="${customImg}" alt="${g}" /> : meta.text;
-        const inputId = admIconFile_${idx};
+        const thumbHtml = customImg ? `<img src="${customImg}" alt="${g}" />` : meta.text;
+        const inputId = `admIconFile_${idx}`;
 
-return 
+        return `
           <div class="admin-item-row">
             <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
               <div class="adm-icon-thumb" style="background:${meta.bg};">${thumbHtml}</div>
@@ -1415,13 +1418,13 @@ return
             <div class="adm-icon-actions">
               <input type="file" id="${inputId}" accept="image/*" class="file-sr" data-icon-input="${g}" />
               <label for="${inputId}" class="btn btn-blue" style="cursor:pointer;padding:7px 10px;font-size:11px;">Change</label>
-              ${customImg ? <button type="button" class="btn btn-gray" data-reset-icon="${g}" style="padding:7px 10px;font-size:11px;">Reset</button> : ''}
+              ${customImg ? `<button type="button" class="btn btn-gray" data-reset-icon="${g}" style="padding:7px 10px;font-size:11px;">Reset</button>` : ''}
               <button type="button" class="btn ${isHidden ? 'btn-green' : 'btn-danger'}" data-toggle-game="${g}" style="padding:7px 10px;font-size:11px;">
                 ${isHidden ? 'Show' : 'Delete'}
               </button>
             </div>
           </div>
-        ;
+        `;
       }).join('');
 
       el.admIconsList.querySelectorAll('[data-icon-input]').forEach((inp) => {
@@ -1434,7 +1437,7 @@ return
           if (!saveCustomIcons()) { delete state.customIcons[g]; return; }
           renderAdminIcons();
           renderGames();
-          showToast(${g} icon ပြောင်းပြီးပါပြီ ✅);
+          showToast(`${g} icon ပြောင်းပြီးပါပြီ ✅`);
         });
       });
 
@@ -1453,10 +1456,10 @@ return
           const g = btn.dataset.toggleGame;
           if (state.hiddenGames.includes(g)) {
             state.hiddenGames = state.hiddenGames.filter((x) => x !== g);
-            showToast(${g} ပြန်တင်ပြီးပါပြီ);
+            showToast(`${g} ပြန်တင်ပြီးပါပြီ`);
           } else {
             state.hiddenGames.push(g);
-            showToast(${g} ဖျက်/ဝှက်ပြီးပါပြီ);
+            showToast(`${g} ဖျက်/ဝှက်ပြီးပါပြီ`);
           }
           saveHiddenGames();
           renderAdminIcons();
@@ -1469,7 +1472,7 @@ return
     on(el.newIconFile, 'change', async (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
-      el.newIconFileName.textContent = ✓ ${f.name};
+      el.newIconFileName.textContent = `✓ ${f.name}`;
       state.draftNewIconImg = await readFileAsDataUrl(f);
       renderNewIconPreview();
     });
@@ -1480,7 +1483,7 @@ return
       isAddingIcon = true;
       try {
         const name = (el.newIconGameName?.value || '').trim();
-        const shortTxt = (el.newIconShortText?.value  '').trim().toUpperCase()  name.slice(0, 3).toUpperCase();
+        const shortTxt = (el.newIconShortText?.value || '').trim().toUpperCase() || name.slice(0, 3).toUpperCase();
         if (!name) return showToast('Game နာမည် ထည့်ပါ');
 
         const file = el.newIconFile?.files?.[0];
@@ -1498,8 +1501,8 @@ return
         state.hiddenGames = state.hiddenGames.filter((g) => g !== name);
         saveHiddenGames();
 
-if (!state.packages.some((p) => p.game === name)) {
-          state.packages.push({ id: local_${Date.now()}, game: name, name: 'Starter Pack', price_mmk: 5000 });
+        if (!state.packages.some((p) => p.game === name)) {
+          state.packages.push({ id: `local_${Date.now()}`, game: name, name: 'Starter Pack', price_mmk: 5000 });
           saveLocalPackages();
         }
 
@@ -1512,7 +1515,7 @@ if (!state.packages.some((p) => p.game === name)) {
         renderAdminIcons();
         fillAdminGameSelect();
         renderGames();
-        showToast(${name} icon ထည့်ပြီးပါပြီ ✅);
+        showToast(`${name} icon ထည့်ပြီးပါပြီ ✅`);
       } finally {
         isAddingIcon = false;
       }
@@ -1523,7 +1526,7 @@ if (!state.packages.some((p) => p.game === name)) {
       const name = (el.admNewName.value || '').trim();
       const price = Number(el.admNewPrice.value);
       if (!name) return showToast('Item နာမည် ထည့်ပါ');
-      const newRow = { id: local_${Date.now()}, game, name, price_mmk: Number.isFinite(price) ? price : 0 };
+      const newRow = { id: `local_${Date.now()}`, game, name, price_mmk: Number.isFinite(price) ? price : 0 };
       state.packages.push(newRow);
       saveLocalPackages();
       try {
@@ -1543,7 +1546,7 @@ if (!state.packages.some((p) => p.game === name)) {
       saveLocalPackages();
       try {
         if (!String(id).startsWith('local_')) {
-          await sbFetch(packages?id=eq.${encodeURIComponent(id)}, { method: 'PATCH', body: JSON.stringify({ price_mmk: price }) });
+          await sbFetch(`packages?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ price_mmk: price }) });
         }
       } catch (_) {}
       renderPackages();
@@ -1553,7 +1556,7 @@ if (!state.packages.some((p) => p.game === name)) {
     on(el.admLogoFile, 'change', async (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
-      el.admLogoName.textContent = ✓ ${f.name};
+      el.admLogoName.textContent = `✓ ${f.name}`;
       state.draftLogo = await readFileAsDataUrl(f);
       renderLogo();
       showToast('Logo ရွေးပြီးပါပြီ · Save Settings နှိပ်ပါ');
@@ -1576,7 +1579,7 @@ if (!state.packages.some((p) => p.game === name)) {
         return showToast('Logo ပုံကြီးလွန်းသည် — ပုံသေးသေး ရွေးပါ');
       }
       localStorage.setItem('gs_tg_token', (el.admBotToken.value || '').trim());
-      localStorage.setItem('gs_tg_chat', (el.admChatId.value  '').trim()  '8818602284');
+      localStorage.setItem('gs_tg_chat', (el.admChatId.value || '').trim() || '8818602284');
       const newPin = (el.admNewPin.value || '').trim();
       if (newPin) { localStorage.setItem('gs_admin_pin', newPin); el.admNewPin.value = ''; }
       renderLogo();
@@ -1605,7 +1608,7 @@ if (!state.packages.some((p) => p.game === name)) {
     });
     if (new URLSearchParams(location.search).get('admin') === '1') el.pinModal?.classList.add('open');
 
-on($('openAdminFromAcctBtn'), 'click', () => el.pinModal?.classList.add('open'));
+    on($('openAdminFromAcctBtn'), 'click', () => el.pinModal?.classList.add('open'));
     on($('closePinModal'), 'click', () => el.pinModal?.classList.remove('open'));
     on($('unlockAdminBtn'), 'click', () => {
       if (($('adminPinInput')?.value || '').trim() !== getAdminPin()) return showToast('PIN မှားနေပါသည်');
@@ -1647,14 +1650,14 @@ on($('openAdminFromAcctBtn'), 'click', () => el.pinModal?.classList.add('open'))
     function issueDemoOtp(email) {
       state.demoOtp = String(Math.floor(100000 + Math.random() * 900000));
       el.demoOtpCodeText.textContent = state.demoOtp;
-      el.otpTargetBanner.innerHTML = <strong>${maskEmail(email)}</strong> ထဲကို ပို့ထားတဲ့ verification code 6 လုံးကို ထည့်ပေးပါ။;
+      el.otpTargetBanner.innerHTML = `<strong>${maskEmail(email)}</strong> ထဲကို ပို့ထားတဲ့ verification code 6 လုံးကို ထည့်ပေးပါ။`;
       openSuccess('Verification code ကို Email ပို့ပြီးပါပြီ။ Code ဖြည့်ပြီး account ကို activate လုပ်ပါ။');
     }
 
     on(el.registerForm, 'submit', (e) => {
       e.preventDefault();
-      if (($('regPassword')?.value  '') !== ($('regRetypePassword')?.value  '')) return alert('Password နှစ်ခု မတူညီပါ။');
-      state.pendingAuth = { username: ($('regUsername')?.value  '').trim(), phone: ($('regPhone')?.value  '').trim(), email: ($('regEmail')?.value || '').trim() };
+      if (($('regPassword')?.value || '') !== ($('regRetypePassword')?.value || '')) return alert('Password နှစ်ခု မတူညီပါ။');
+      state.pendingAuth = { username: ($('regUsername')?.value || '').trim(), phone: ($('regPhone')?.value || '').trim(), email: ($('regEmail')?.value || '').trim() };
       el.authTitle.textContent = 'Verify Email Code';
       el.registerForm.style.display = 'none';
       el.otpVerifyForm.style.display = 'block';
@@ -1667,7 +1670,7 @@ on($('openAdminFromAcctBtn'), 'click', () => el.pinModal?.classList.add('open'))
     on(el.otpVerifyForm, 'submit', (e) => {
       e.preventDefault();
       const code = (el.otpCodeInput?.value || '').trim();
-      if (code !== state.demoOtp && code !== '246810') return alert(Verification code မမှန်ပါ။ Test Code: ${state.demoOtp});
+      if (code !== state.demoOtp && code !== '246810') return alert(`Verification code မမှန်ပါ။ Test Code: ${state.demoOtp}`);
       localStorage.setItem('gs_user_account', JSON.stringify({
         username: state.pendingAuth?.username || 'Aung2012',
         phone: state.pendingAuth?.phone || WAVE_PHONE,
@@ -1681,7 +1684,7 @@ on($('openAdminFromAcctBtn'), 'click', () => el.pinModal?.classList.add('open'))
 
     on($('closeSuccessBtn'), 'click', () => el.successModal?.classList.remove('open'));
 
-on($('navTg'), 'click', () => el.tgModal?.classList.add('open'));
+    on($('navTg'), 'click', () => el.tgModal?.classList.add('open'));
     const closeTg = () => el.tgModal?.classList.remove('open');
     on($('closeTgModal'), 'click', closeTg);
     on(el.tgModal, 'click', (e) => { if (e.target === el.tgModal) closeTg(); });
@@ -1704,7 +1707,7 @@ on($('navTg'), 'click', () => el.tgModal?.classList.add('open'));
       const val = (el.playerIdInput?.value || '').trim();
       if (!val) return alert('ID / Account အရင်ဖြည့်ပါ။');
       localStorage.setItem('gs_saved_id', val);
-      alert(Save ပြီးပါပြီ: ${val});
+      alert(`Save ပြီးပါပြီ: ${val}`);
     });
 
     const closeOrder = () => el.orderModal?.classList.remove('open');
@@ -1718,7 +1721,7 @@ on($('navTg'), 'click', () => el.tgModal?.classList.add('open'));
       if (!receiptFile) return alert('Receipt ပုံမထည့်ရင် Order မတင်နိုင်ပါ။ AI ဖြင့်ပြုပြင်ထားသောပုံများ ထည့်ပါက Ban ခံရမည်။');
       const playerId = (el.playerIdInput?.value || '').trim();
       const price = getPrice(state.selectedPkg);
-      const pkgLabel = ${state.selectedPkg.name} (${state.selectedRegion});
+      const pkgLabel = `${state.selectedPkg.name} (${state.selectedRegion})`;
 
       el.orderSubmitBtn.disabled = true;
       await saveOrder({
@@ -1731,7 +1734,7 @@ on($('navTg'), 'click', () => el.tgModal?.classList.add('open'));
       });
 
       const savedUser = safeJson('gs_user_account', null);
-      const caption = 🛒 NEW ORDER\n👤 ${savedUser?.username || 'Guest'} (${savedUser?.email || '-'})\n🎮 ${state.selectedGame} — ${pkgLabel}\n💰 ${price.toLocaleString()} Ks\n🆔 ${playerId}\n💳 WavePay: ${WAVE_PHONE};
+      const caption = `🛒 NEW ORDER\n👤 ${savedUser?.username || 'Guest'} (${savedUser?.email || '-'})\n🎮 ${state.selectedGame} — ${pkgLabel}\n💰 ${price.toLocaleString()} Ks\n🆔 ${playerId}\n💳 WavePay: ${WAVE_PHONE}`;
       const sent = await notifyTelegramOrder(caption, receiptFile);
       el.orderSubmitBtn.disabled = false;
 
