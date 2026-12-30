@@ -1,1758 +1,281 @@
-<!DOCTYPE html>
-<html lang="my">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>APK Game Shop - Storefront</title>
-  <style>
-    :root {
-      --bg: #0f1014;
-      --surface: #18191f;
-      --surface-2: #22232b;
-      --border: #2e303a;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --green: #16a34a;
-      --yellow: #facc15;
-      --blue: #2563eb;
-      --danger: #ef4444;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 86px;
-    }
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(15, 16, 20, 0.95);
-      backdrop-filter: blur(10px);
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid #1f2027;
-    }
-    .logo-box {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: var(--yellow);
-      color: #111827;
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 14px;
-      cursor: pointer;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-    .logo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .top-right { display: flex; align-items: center; gap: 8px; }
-    .bell-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: #fff;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      font-size: 16px;
-    }
-    .container { max-width: 760px; margin: 0 auto; padding: 12px 14px; }
-    .banner-err {
-      background: rgba(239, 68, 68, 0.16);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fecaca;
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      font-size: 13px;
-      display: none;
-      word-break: break-word;
-    }
-    .screen { display: none; }
-    .screen.active { display: block; }
-    .notice-box {
-      background: #14151a;
-      border: 1px solid #2b2d37;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-      font-size: 13px;
-      line-height: 1.6;
-    }
-    .notice-title { color: #facc15; font-weight: 800; margin-bottom: 6px; text-align: center; }
-    .hero-banner {
-      border-radius: 16px;
-      background: linear-gradient(135deg, #1d4ed8 0%, #0f172a 55%, #065f46 100%);
-      border: 1px solid var(--border);
-      padding: 18px 16px;
-      margin-bottom: 12px;
-    }
-    .action-row {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .action-btn {
-      border: 0;
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .action-btn.orders { background: var(--surface-2); color: #fff; border: 1px solid var(--border); }
-    .section-title {
-      text-align: center;
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      margin: 0 0 12px;
-    }
-    .products-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .product-card {
-      background: var(--surface);
-      border: 1px solid #3a3d49;
-      border-radius: 14px;
-      padding: 8px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-      text-align: left;
-      color: #fff;
-      width: 100%;
-    }
-    .product-card:active { transform: scale(0.98); }
-    .prod-icon {
-      width: 56px;
-      height: 56px;
-      border-radius: 12px;
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 13px;
-      color: #fff;
-      flex-shrink: 0;
-      overflow: hidden;
-    }
-    .prod-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .prod-info { min-width: 0; }
-    .prod-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .prod-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
-    .sub-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .back-btn {
-      background: transparent;
-      border: 0;
-      color: #fff;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 6px 4px;
-    }
-    .curr-pill {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: #fff;
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .card-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .copy-btn {
-      background: #111216;
-      color: #fff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .detail-tools {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .region-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .region-pill {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: #fff;
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .region-pill.active { background: var(--blue); border-color: var(--blue); }
-    .tab-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
-    .tab-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      border-radius: 10px;
-      padding: 10px 6px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .tab-btn.active { color: #fff; border-bottom: 3px solid var(--blue); background: var(--surface-2); }
-    .pkg-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .pkg-tile {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px;
-      text-align: center;
-      cursor: pointer;
-      color: #fff;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .pkg-badge {
-      font-size: 10px;
-      background: rgba(37, 99, 235, 0.25);
-      color: #93c5fd;
-      border-radius: 999px;
-      padding: 2px 7px;
-      display: inline-block;
-      margin-bottom: 6px;
-    }
-    .pkg-price { font-size: 12px; font-weight: 800; color: #facc15; }
-    .order-row {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .badge {
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: rgba(37, 99, 235, 0.25);
-      color: #93c5fd;
-    }
-    .btn { border: 0; border-radius: 9px; padding: 10px 12px; font-weight: 700; cursor: pointer; color: #fff; }
-    .btn-green { background: var(--green); }
-    .btn-blue { background: var(--blue); }
-    .btn-gray { background: #374151; }
-    .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
-    .btn-full { width: 100%; padding: 13px; font-size: 15px; border-radius: 12px; }
-    .ban-warning {
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 12px;
-      line-height: 1.5;
-      margin-top: 8px;
-    }
-    .profile-card {
-      background: #171926;
-      border: 1px solid #2b2f47;
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-    .avatar-circle {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      border: 2px solid #818cf8;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 20px;
-      color: #c7d2fe;
-      flex-shrink: 0;
-    }
-    .acct-2col {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    .acct-pill-btn {
-      background: #171926;
-      border: 1px solid #2b2f47;
-      color: #fff;
-      border-radius: 12px;
-      padding: 13px 12px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      text-align: center;
-    }
-    .loyalty-card {
-      background: #161829;
-      border: 1.5px solid #4f46e5;
-      border-radius: 16px;
-      padding: 16px;
-      margin: 12px 0;
-    }
-    .rank-pill {
-      display: inline-block;
-      background: #818cf8;
-      color: #0f1014;
-      font-weight: 800;
-      font-size: 12px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      margin: 10px 0 14px;
-    }
-    .points-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .point-box {
-      background: #202336;
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .accordion-card {
-      background: #171926;
-      border: 1px solid #2b2f47;
-      border-radius: 14px;
-      margin-bottom: 10px;
-      overflow: hidden;
-    }
-    .accordion-head {
-      width: 100%;
-      background: transparent;
-      border: 0;
-      color: #fff;
-      padding: 15px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .accordion-body {
-      display: none;
-      padding: 0 16px 14px;
-      font-size: 13px;
-      color: #cbd5e1;
-      line-height: 1.6;
-    }
-    .accordion-card.open .accordion-body { display: block; }
-    .auth-card {
-      background: #f8fafc;
-      color: #0f172a;
-      border-radius: 20px;
-      padding: 20px 18px;
-      border: 1px solid #cbd5e1;
-    }
-    .auth-card label { color: #334155; font-weight: 700; }
-    .auth-card input {
-      background: #ffffff;
-      color: #0f172a;
-      border: 1px solid #cbd5e1;
-    }
-    .otp-banner {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e3a8a;
-      border-radius: 12px;
-      padding: 11px 12px;
-      font-size: 12px;
-      line-height: 1.5;
-      margin-top: 10px;
-    }
-    .otp-sent-box {
-      background: #ecfdf5;
-      border: 1px solid #a7f3d0;
-      color: #065f46;
-      border-radius: 12px;
-      padding: 11px 12px;
-      font-size: 12px;
-      line-height: 1.5;
-      margin-top: 10px;
-    }
-    .bottom-nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: #0b0c10;
-      border-top: 1px solid #22232b;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 8px 2px 10px;
-      z-index: 40;
-    }
-    .nav-btn {
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      font-size: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-    }
-    .nav-btn.active { color: #fff; }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 999;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 460px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 5px; }
-    input, select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-    }
-    .muted { color: var(--muted); font-size: 12px; }
-    .tg-link {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      text-decoration: none;
-      color: #fff;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .tg-link:hover { border-color: var(--blue); }
-    .admin-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
-    .admin-tab {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      border-radius: 10px;
-      padding: 9px 6px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .admin-tab.active { color: #fff; border-color: var(--blue); background: rgba(37, 99, 235, 0.22); }
-    .admin-item-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 9px 0;
-      border-top: 1px solid var(--border);
-    }
-    .admin-item-row:first-child { border-top: 0; }
-    .adm-icon-thumb {
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 11px;
-      color: #fff;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-    .adm-icon-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .adm-icon-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .new-icon-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-    .logo-preview-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
-    .logo-preview-box {
-      width: 54px; height: 54px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--yellow); color: #111827; display: grid; place-items: center;
-      font-weight: 900; font-size: 13px; overflow: hidden; flex-shrink: 0;
-    }
-    .logo-preview-box img { width: 100%; height: 100%; object-fit: cover; }
-    .file-sr { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-    .toast {
-      position: fixed;
-      bottom: 84px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1e293b;
-      color: #fff;
-      border: 1px solid var(--blue);
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      z-index: 1200;
-      display: none;
-    }
-  </style>
-</head>
-<body>
-  <header class="topbar">
-    <div class="logo-box" id="logoHomeBtn" title="5 ချက်နှိပ်ရင် Private Admin">APK</div>
-    <div class="top-right">
-      <button type="button" class="bell-btn" id="bellOrdersBtn" title="Notifications / Orders">🔔</button>
-    </div>
-  </header>
-
-  <main class="container">
-    <div id="dbErrorBanner" class="banner-err"></div>
-
-    <section id="homeScreen" class="screen active">
-      <div class="notice-box">
-        <div class="notice-title">ငွေလွှဲဖတ်ရန် သတိပေးချက်</div>
-        WavePay (<strong>09 691215288</strong>) သို့ ငွေလွှဲပြီး Receipt ပုံထည့်၍ Order တင်ပါ။ <strong>KBZ မရသေးပါ။</strong> AI ဖြင့်ပြုပြင်ထားသော/အတု Receipt ပုံများဖြင့် တင်ပါက အကောင့် <strong>Ban</strong> ခံရမည်။
-      </div>
-
-      <div class="hero-banner">
-        <div style="font-weight:900;font-size:19px;">24 Hr စိတ်ကြိုက်ဝယ်ယူလို့ရပါပြီ</div>
-        <div class="muted" style="color:#e5e7eb;margin-top:4px;">Instant Order · WavePay 09 691215288 · KBZ မရသေးပါ</div>
-      </div>
-
-      <div class="action-row">
-        <button type="button" class="action-btn orders" id="modeHistory">အော်ဒါများ (<span id="orderCount">0</span>)</button>
-      </div>
-
-      <div class="section-title">OUR PRODUCTS</div>
-      <div id="gamesGrid" class="products-grid"></div>
-    </section>
-
-    <section id="detailScreen" class="screen">
-      <div class="sub-header">
-        <button type="button" class="back-btn" id="backFromDetailBtn">‹ <span id="detailTitle">Mobile Legends</span></button>
-        <span class="curr-pill">MMK</span>
-      </div>
-
-      <div class="detail-tools">
-        <input id="pkgSearchInput" type="search" placeholder="Search Items" />
-        <button type="button" class="curr-pill" id="detailGamesBtn">☰ Games</button>
-      </div>
-
-      <div class="region-row" id="regionRow">
-        <button type="button" class="region-pill active" data-region="Global">🌐 Global</button>
-        <button type="button" class="region-pill" data-region="MY">MY</button>
-        <button type="button" class="region-pill" data-region="PH">PH</button>
-        <button type="button" class="region-pill" data-region="SG">SG</button>
-        <button type="button" class="region-pill" data-region="MM">MM</button>
-        <button type="button" class="region-pill" data-region="ID">ID</button>
-        <button type="button" class="region-pill" data-region="RU">RU</button>
-      </div>
-
-      <div class="hero-banner" style="padding:14px;">
-        <div style="font-weight:900;font-size:16px;" id="detailBannerTitle">DIAMOND PRICE LIST</div>
-        <div class="muted" style="color:#e5e7eb;">Instant Delivery · Select package to order</div>
-      </div>
-
-      <div class="tab-row" id="pkgTabs">
-        <button type="button" class="tab-btn active" data-tab="all">Pass &amp; Bundle</button>
-        <button type="button" class="tab-btn" data-tab="2x">2x Diamond</button>
-        <button type="button" class="tab-btn" data-tab="other">Other Products</button>
-      </div>
-
-      <div id="packagesGrid" class="pkg-grid-3"></div>
-    </section>
-
-    <section id="historyScreen" class="screen">
-      <div class="sub-header">
-        <button type="button" class="back-btn" id="backFromHistoryBtn">‹ <span id="historyTitle">အော်ဒါများ</span></button>
-      </div>
-      <div class="card-box">
-        <div id="ordersList"></div>
-      </div>
-    </section>
-
-    <section id="accountScreen" class="screen">
-      <div class="profile-card">
-        <div style="display:flex;align-items:center;gap:12px;">
-          <div class="avatar-circle" id="acctAvatar">A</div>
-          <div>
-            <div style="font-weight:800;font-size:17px;" id="acctNameText">Aung2012</div>
-            <div class="muted" id="acctSubText">09 691215288 · WavePay</div>
-          </div>
-        </div>
-        <button type="button" class="curr-pill" id="openAdminFromAcctBtn">Private Admin</button>
-      </div>
-
-      <div class="acct-2col">
-        <button type="button" class="acct-pill-btn" id="acctOrdersBtn">🧾 အော်ဒါများ</button>
-        <button type="button" class="acct-pill-btn" id="openRegisterBtn">✉️ အကောင့်ဖွင့် / Verify</button>
-      </div>
-
-      <div class="loyalty-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div style="font-weight:800;font-size:15px;">☆ Loyalty</div>
-          <div class="muted">Member · 0%</div>
-        </div>
-        <div class="muted" style="text-transform:uppercase;letter-spacing:0.6px;margin-top:10px;">Loyalty Program</div>
-        <div style="font-weight:900;font-size:20px;margin-top:2px;">Member</div>
-        <div class="muted" style="margin-top:4px;">Start ordering to collect points and unlock your first loyalty level.</div>
-        <div class="rank-pill">Rank 0</div>
-        <div class="points-grid">
-          <div class="point-box">
-            <div class="muted" style="font-size:10px;">LIFETIME POINTS</div>
-            <div style="font-weight:900;font-size:20px;margin-top:4px;">0</div>
-          </div>
-          <div class="point-box">
-            <div class="muted" style="font-size:10px;">THIS MONTH</div>
-            <div style="font-weight:900;font-size:20px;margin-top:4px;">0</div>
-          </div>
-        </div>
-        <button type="button" class="btn btn-full" style="background:#262942;border:1px solid #4338ca;font-size:13px;" id="loyaltyAboutBtn">Loyalty Program အကြောင်း</button>
-      </div>
-
-      <div class="accordion-card open">
-        <button type="button" class="accordion-head" data-acc>
-          <span>🛡️ အကောင့် လုံခြုံရေး</span>
-          <span class="muted" id="acctVerifyBadge">Unverified ⌄</span>
-        </button>
-        <div class="accordion-body">Verified account protection active. WavePay only (09 691215288); KBZ မရသေးပါ။</div>
-      </div>
-
-      <div class="accordion-card">
-        <button type="button" class="accordion-head" data-acc>
-          <span>📱 Device များ</span>
-          <span class="muted">1 ခု ⌄</span>
-        </button>
-        <div class="accordion-body">Current Browser Session · Active now</div>
-      </div>
-
-      <div class="accordion-card">
-        <button type="button" class="accordion-head" data-acc>
-          <span>📞 ဆက်သွယ်ရန်</span>
-          <span class="muted">TG / Wave ⌄</span>
-        </button>
-        <div class="accordion-body">
-          Channel: <strong>APK Game Shop</strong><br />
-          Owner: <strong>@Arden98155</strong><br />
-          WavePay: <strong>09 691215288</strong>
-        </div>
-      </div>
-
-      <div class="accordion-card">
-        <button type="button" class="accordion-head" data-acc>
-          <span>🕒 ဆိုင်ဖွင့်ချိန်</span>
-          <span class="muted">24 Hr ⌄</span>
-        </button>
-        <div class="accordion-body">မြန်ဆန်တိကျပြီး အကူအညီလိုရင် 24 နာရီ ဆက်သွယ်နိုင်ပါသည်။</div>
-      </div>
-    </section>
-  </main>
-
-  <nav class="bottom-nav">
-    <button type="button" class="nav-btn active" id="navShop">🏠<span>Shop</span></button>
-    <button type="button" class="nav-btn" id="navOrders">🧾<span>Orders</span></button>
-    <button type="button" class="nav-btn" id="navTg">✈️<span>TG</span></button>
-    <button type="button" class="nav-btn" id="navAccount">👤<span>Account</span></button>
-  </nav>
-
-  <!-- AUTH MODAL -->
-  <div id="authModal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal auth-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <div style="font-weight:900;font-size:17px;" id="authTitle">Create Your Account</div>
-        <button type="button" class="btn btn-gray" id="closeAuthModal">✕</button>
-      </div>
-
-      <form id="registerForm">
-        <label for="regUsername">User Name</label>
-        <input id="regUsername" type="text" placeholder="ဥပမာ Aung2012" required />
-        <label for="regPhone">Phone Number</label>
-        <input id="regPhone" type="tel" placeholder="09 691215288" required />
-        <label for="regEmail">Email</label>
-        <input id="regEmail" type="email" placeholder="name@gmail.com" required />
-        <label for="regPassword">Password</label>
-        <input id="regPassword" type="password" minlength="6" required />
-        <label for="regRetypePassword">Retype Password</label>
-        <input id="regRetypePassword" type="password" minlength="6" required />
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:12px;">
-          <input id="regRobotCheck" type="checkbox" required style="width:auto;" />
-          <span>I'm not a robot</span>
-        </label>
-        <button type="submit" class="btn btn-full" style="background:#0f172a;margin-top:14px;">Register &amp; Send Code</button>
-      </form>
-
-      <form id="otpVerifyForm" style="display:none;">
-        <div class="otp-banner" id="otpTargetBanner"></div>
-        <div class="otp-sent-box">
-          ✓ Verification code ကို Email ပို့ပြီးပါပြီ။
-          <div style="margin-top:4px;">Test Code: <strong id="demoOtpCodeText">246810</strong></div>
-        </div>
-        <label for="otpCodeInput">Verification Code (6 digits)</label>
-        <input id="otpCodeInput" type="text" inputmode="numeric" maxlength="6" placeholder="6 လုံးထည့်ပါ" required />
-        <div style="display:flex;justify-content:flex-end;margin-top:8px;">
-          <button type="button" class="copy-btn" id="backToRegisterBtn">← ပြန်စမည်</button>
-        </div>
-        <button type="submit" class="btn btn-blue btn-full" style="margin-top:10px;">→ Verify &amp; Register</button>
-        <button type="button" class="btn btn-gray btn-full" style="margin-top:8px;background:#e2e8f0;color:#0f172a;" id="resendOtpBtn">↻ Code ပြန်ပို့မည်</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- SUCCESS MODAL -->
-  <div id="successModal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal" style="background:#ffffff;color:#0f172a;text-align:center;">
-      <div style="width:64px;height:64px;border-radius:50%;background:#dcfce7;color:#16a34a;display:grid;place-items:center;margin:0 auto 12px;font-weight:900;font-size:20px;">OK</div>
-      <h3 style="margin:0;font-size:20px;">Success</h3>
-      <div id="successMessageText" style="margin:10px 0 16px;font-size:14px;color:#334155;line-height:1.5;">
-        အကောင့်ဖွင့်ခြင်းအောင်မြင်ပါတယ်...
-      </div>
-      <button type="button" class="btn btn-green btn-full" id="closeSuccessBtn">OK</button>
-    </div>
-  </div>
-
-  <!-- ORDER MODAL -->
-  <div id="orderModal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal" style="background:#141624;border-color:#2b2f47;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="margin:0;font-size:17px;">အချက်အလက်များဖြည့်သွင်းပါ</h3>
-        <button type="button" class="btn btn-gray" id="closeOrderModal">✕</button>
-      </div>
-      <form id="orderForm">
-        <div style="background:#1f2233;border:1px solid #353a54;border-radius:12px;padding:12px;margin-top:12px;font-size:13px;line-height:1.5;">
-          Order တင်ပြီးပါက Order ရယူရန် <strong>@Arden98155</strong> (APK Game Shop) Telegram တွင် ဆက်သွယ်ပါ။ WavePay: <strong>09 691215288</strong> (KBZ မရသေးပါ)။
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
-          <label for="playerIdInput" id="playerIdLabel" style="margin:0;">Player ID / Account</label>
-          <button type="button" class="copy-btn" id="saveIdBtn">Save ID</button>
-        </div>
-        <input id="playerIdInput" type="text" placeholder="ဥပမာ 123456789 (1234) / @username" required />
-        <div style="background:#ffffff;color:#111827;border-radius:14px;padding:14px 16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800;">
-          <span id="orderSummaryText">CapCut · Pro 1 Month</span>
-          <span id="orderPriceText" style="color:#1d4ed8;white-space:nowrap;">18,000 Ks</span>
-        </div>
-        <label for="orderReceiptInput">Receipt ပုံ (Required)</label>
-        <input id="orderReceiptInput" type="file" accept="image/*" required />
-        <div class="ban-warning">
-          Receipt ပုံမထည့်ရင် Order မတင်နိုင်ပါ။ AI ဖြင့်ပြုပြင်ထားသော/အတု Receipt ပုံများဖြင့် တင်ပါက အကောင့် <strong>Ban</strong> ခံရမည်။
-        </div>
-        <label style="display:flex;align-items:center;gap:8px;color:#fff;font-size:13px;margin-top:12px;cursor:pointer;">
-          <input id="confirmInfoCheck" type="checkbox" required style="width:auto;" />
-          <span>အချက်အလက်များမှန်ကန်ပါတယ်</span>
-        </label>
-        <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:10px;margin-top:14px;">
-          <button type="button" class="btn btn-gray" id="cancelOrderBtn" style="background:#1e2030;border:1px solid #353a54;padding:12px;">မဝယ်သေးပါ</button>
-          <button type="submit" class="btn" id="orderSubmitBtn" style="background:#4f46e5;padding:12px;">ဝယ်မည်</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- TG MODAL -->
-  <div id="tgModal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="margin:0;font-size:16px;">Telegram ဆက်သွယ်ရန်</h3>
-        <button type="button" class="btn btn-gray" id="closeTgModal">✕</button>
-      </div>
-      <div class="muted" style="margin-top:8px;">
-        Order တင်ပြီး Receipt ပုံပို့ရန် သို့မဟုတ် အကူအညီလိုရင် Telegram app ထဲမှာ <strong>APK Game Shop</strong> နဲ့ <strong>@Arden98155</strong> ကို ရှာပြီး ဆက်သွယ်ပါ။
-      </div>
-      <div style="display:grid;gap:10px;margin-top:14px;">
-        <button type="button" class="tg-link" id="copyTgChannelBtn">
-          <span>📢 TG Channel — APK Game Shop</span>
-          <span>Copy ›</span>
-        </button>
-        <button type="button" class="tg-link" id="copyTgOwnerBtn">
-          <span>👤 TG Owner — @Arden98155</span>
-          <span>Copy ›</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ADMIN PIN MODAL -->
-  <div id="pinModal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="margin:0;font-size:16px;">🔒 Private Admin PIN</h3>
-        <button type="button" class="btn btn-gray" id="closePinModal">✕</button>
-      </div>
-      <label for="adminPinInput">PIN (Default: 2026)</label>
-      <input id="adminPinInput" type="password" placeholder="2026" />
-      <button type="button" class="btn btn-blue btn-full" id="unlockAdminBtn" style="margin-top:12px;">Unlock</button>
-    </div>
-  </div>
-
-  <!-- PRIVATE ADMIN MODAL -->
-  <div id="adminModal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="margin:0;font-size:16px;">🛡️ Private Admin</h3>
-        <button type="button" class="btn btn-gray" id="closeAdminModal">✕</button>
-      </div>
-
-      <div class="admin-tabs">
-        <button type="button" class="admin-tab active" data-adm-tab="bot">Bot &amp; Logo</button>
-        <button type="button" class="admin-tab" data-adm-tab="items">Items</button>
-        <button type="button" class="admin-tab" data-adm-tab="icons">Game Icons</button>
-      </div>
-
-      <div id="admPaneBot" style="margin-top:12px;">
-        <label>Store Logo ပြောင်းရန်</label>
-        <div class="logo-preview-row">
-          <div class="logo-preview-box" id="admLogoPreview">APK</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <input type="file" id="admLogoFile" accept="image/*" class="file-sr" />
-            <label for="admLogoFile" class="btn btn-blue" style="cursor:pointer;">Logo ပုံရွေးရန်</label>
-            <button type="button" class="btn btn-danger" id="admResetLogoBtn">Reset</button>
-          </div>
-        </div>
-        <div id="admLogoName" class="muted" style="margin-top:4px;"></div>
-
-        <label for="admBotToken">Telegram Bot Token (Order Notify)</label>
-        <input id="admBotToken" type="password" placeholder="123456:ABC-DEF..." />
-
-        <label for="admChatId">Telegram Chat ID</label>
-        <input id="admChatId" type="text" placeholder="8818602284" />
-
-        <label for="admNewPin">Admin PIN အသစ် (optional)</label>
-        <input id="admNewPin" type="password" placeholder="ပြောင်းလိုမှ ထည့်ပါ" />
-
-        <button type="button" class="btn btn-green btn-full" id="admSaveBotBtn" style="margin-top:12px;">Save Settings</button>
-      </div>
-
-      <div id="admPaneItems" style="display:none;margin-top:12px;">
-        <label for="admGameSelect">Game / Category ရွေးပါ</label>
-        <select id="admGameSelect"></select>
-
-        <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:8px;">
-          <input id="admNewName" type="text" placeholder="Item အသစ် (ဥပမာ 257 Diamonds)" />
-          <input id="admNewPrice" type="number" min="0" placeholder="ဈေး (Ks)" />
-        </div>
-        <button type="button" class="btn btn-green btn-full" id="admAddBtn" style="margin-top:10px;">+ Item ထပ်ထည့်မည်</button>
-
-        <div class="card-box" id="admItemsList" style="margin-top:12px;"></div>
-      </div>
-
-      <div id="admPaneIcons" style="display:none;margin-top:12px;">
-        <div class="new-icon-card">
-          <div style="font-weight:800;font-size:13px;margin-bottom:6px;">+ Game / Category Icon အသစ်ထည့်ရန်</div>
-          <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:8px;">
-            <input id="newIconGameName" type="text" placeholder="Game နာမည် (ဥပမာ Valorant)" />
-            <input id="newIconShortText" type="text" maxlength="5" placeholder="Short (ဥပမာ VAL)" />
-          </div>
-          <div class="logo-preview-row" style="margin-top:8px;">
-            <div class="adm-icon-thumb" id="newIconPreview" style="background:linear-gradient(135deg,#2563eb,#06b6d4);">NEW</div>
-            <input type="file" id="newIconFile" accept="image/*" class="file-sr" />
-            <label for="newIconFile" class="btn btn-blue" style="cursor:pointer;font-size:12px;">PFP ရွေးရန်</label>
-            <button type="button" class="btn btn-green" id="addNewIconBtn" style="font-size:12px;">ထည့်မည်</button>
-          </div>
-          <div id="newIconFileName" class="muted" style="margin-top:4px;"></div>
-        </div>
-
-        <div class="muted" style="margin-bottom:8px;">ရှိပြီးသား Icon တွေရဲ့ PFP ကို ပြောင်းနိုင်၊ Reset လုပ်နိုင်၊ ဖျက်/ဝှက်နိုင်ပါတယ်။</div>
-        <div class="card-box" id="admIconsList"></div>
-        <button type="button" class="btn btn-gray btn-full" id="admRestoreIconsBtn">↺ Restore Default Icons</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
-  <script>
-    const SUPABASE_URL = 'https://dxhcveypznieqmwxbvbg.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR4aGN2ZXlwem5pZXFtd3hidmJnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2NTc2MjIsImV4cCI6MjExMzIzMzYyMn0.CauliPL56cQye6dyH1H_TAhpNzTCHpBrS1KVK9dAxGM';
-    const WAVE_PHONE = '09 691215288';
-
-    const FALLBACK_PACKAGES = [
-      { id: 1, game: 'Mobile Legends', name: '50 + 50 First Recharge', price_mmk: 4600 },
-      { id: 2, game: 'Mobile Legends', name: '150 + 150 First Recharge', price_mmk: 13760 },
-      { id: 3, game: 'Mobile Legends', name: '250 + 250 First Recharge', price_mmk: 22230 },
-      { id: 4, game: 'Mobile Legends', name: '500 + 500 First Recharge', price_mmk: 45470 },
-      { id: 5, game: 'Mobile Legends', name: '86 Diamonds', price_mmk: 7070 },
-      { id: 6, game: 'Mobile Legends', name: '172 Diamonds', price_mmk: 14130 },
-      { id: 7, game: 'Mobile Legends', name: '257 Diamonds', price_mmk: 20720 },
-      { id: 8, game: 'Mobile Legends', name: '343 Diamonds', price_mmk: 29150 },
-      { id: 9, game: 'Mobile Legends', name: '429 Diamonds', price_mmk: 36100 },
-      { id: 10, game: 'Mobile Legends', name: '514 Diamonds', price_mmk: 43910 },
-      { id: 11, game: 'Mobile Legends', name: '600 Diamonds', price_mmk: 51320 },
-      { id: 12, game: 'Mobile Legends', name: '706 Diamonds', price_mmk: 55340 },
-      { id: 13, game: 'Mobile Legends', name: '878 Diamonds', price_mmk: 71680 },
-      { id: 14, game: 'PUBG Mobile', name: '60 UC', price_mmk: 5400 },
-      { id: 15, game: 'PUBG Mobile', name: '120 UC', price_mmk: 10700 },
-      { id: 16, game: 'PUBG Mobile', name: '325 UC', price_mmk: 26800 },
-      { id: 17, game: 'PUBG Mobile', name: '660 UC', price_mmk: 53400 },
-      { id: 18, game: 'PUBG Mobile', name: '1320 UC', price_mmk: 106800 },
-      { id: 19, game: 'PUBG Mobile', name: '1800 UC', price_mmk: 133400 },
-      { id: 20, game: 'PUBG Mobile', name: '3850 UC', price_mmk: 266700 },
-      { id: 21, game: 'Honor Of Kings', name: '80 Tokens', price_mmk: 4500 },
-      { id: 22, game: 'Magic Chess Go Go', name: 'Weekly Pass', price_mmk: 6500 },
-      { id: 23, game: 'Free Fire Global', name: '100 Diamonds', price_mmk: 3900 },
-      { id: 24, game: 'Clash Of Clans', name: 'Gold Pass', price_mmk: 24500 },
-      { id: 25, game: 'Roblox', name: '400 Robux', price_mmk: 21000 },
-      { id: 26, game: 'Telegram', name: 'Premium 1M', price_mmk: 18500 },
-      { id: 27, game: 'CapCut', name: 'Pro 1 Month', price_mmk: 18000 }
-    ];
-
-    const ICON_STYLES = {
-      'Mobile Legends': { text: 'MLBB', bg: 'linear-gradient(135deg,#1d4ed8,#38bdf8)', sold: '100k+ Sold' },
-      'PUBG Mobile': { text: 'PUBG', bg: 'linear-gradient(135deg,#b45309,#f59e0b)', sold: '100k+ Sold' },
-      'Honor Of Kings': { text: 'HOK', bg: 'linear-gradient(135deg,#6d28d9,#ec4899)', sold: '10k+ Sold' },
-      'Magic Chess Go Go': { text: 'MCGG', bg: 'linear-gradient(135deg,#be185d,#fb7185)', sold: '10k+ Sold' },
-      'Free Fire Global': { text: 'FF', bg: 'linear-gradient(135deg,#dc2626,#fb923c)', sold: '10k+ Sold' },
-      'Clash Of Clans': { text: 'COC', bg: 'linear-gradient(135deg,#15803d,#84cc16)', sold: '10k+ Sold' },
-      'Roblox': { text: 'RBX', bg: 'linear-gradient(135deg,#334155,#94a3b8)', sold: '10k+ Sold' },
-      'Telegram': { text: 'TG', bg: 'linear-gradient(135deg,#0369a1,#38bdf8)', sold: '10k+ Sold' },
-      'CapCut': { text: 'CAP', bg: 'linear-gradient(135deg,#111827,#4f46e5)', sold: '50k+ Sold' }
-    };
-
-    const safeJson = (key, fallback) => {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch {
-        return fallback;
-      }
-    };
-
-    const state = {
-      packages: FALLBACK_PACKAGES.slice(),
-      hiddenGames: safeJson('gs_hidden_games', []),
-      customIcons: safeJson('gs_custom_icons', {}),
-      customGames: safeJson('gs_custom_games', []),
-      orders: [],
-      selectedGame: 'Mobile Legends',
-      selectedRegion: 'Global',
-      selectedTab: 'all',
-      pkgSearch: '',
-      selectedPkg: null,
-      pendingAuth: null,
-      demoOtp: '246810',
-      draftLogo: localStorage.getItem('gs_logo') || '',
-      draftNewIconImg: ''
-    };
-
-    const $ = (id) => document.getElementById(id);
-    const on = (node, ev, fn) => node && node.addEventListener(ev, fn);
-    const getPrice = (p) => Number(p?.price_mmk ?? p?.price ?? 0);
-
-    const el = {
-      banner: $('dbErrorBanner'),
-      logoHomeBtn: $('logoHomeBtn'),
-      admLogoPreview: $('admLogoPreview'),
-      admLogoFile: $('admLogoFile'),
-      admLogoName: $('admLogoName'),
-      acctAvatar: $('acctAvatar'),
-      acctNameText: $('acctNameText'),
-      acctSubText: $('acctSubText'),
-      acctVerifyBadge: $('acctVerifyBadge'),
-      orderCount: $('orderCount'),
-      gamesGrid: $('gamesGrid'),
-      detailTitle: $('detailTitle'),
-      detailBannerTitle: $('detailBannerTitle'),
-      pkgSearchInput: $('pkgSearchInput'),
-      packagesGrid: $('packagesGrid'),
-      historyTitle: $('historyTitle'),
-      ordersList: $('ordersList'),
-      orderModal: $('orderModal'),
-      orderSummaryText: $('orderSummaryText'),
-      orderPriceText: $('orderPriceText'),
-      playerIdLabel: $('playerIdLabel'),
-      playerIdInput: $('playerIdInput'),
-      saveIdBtn: $('saveIdBtn'),
-      orderReceiptInput: $('orderReceiptInput'),
-      confirmInfoCheck: $('confirmInfoCheck'),
-      orderForm: $('orderForm'),
-      orderSubmitBtn: $('orderSubmitBtn'),
-      tgModal: $('tgModal'),
-      authModal: $('authModal'),
-      authTitle: $('authTitle'),
-      registerForm: $('registerForm'),
-      otpVerifyForm: $('otpVerifyForm'),
-      otpTargetBanner: $('otpTargetBanner'),
-      demoOtpCodeText: $('demoOtpCodeText'),
-      otpCodeInput: $('otpCodeInput'),
-      successModal: $('successModal'),
-      successMessageText: $('successMessageText'),
-      pinModal: $('pinModal'),
-      adminModal: $('adminModal'),
-      admBotToken: $('admBotToken'),
-      admChatId: $('admChatId'),
-      admNewPin: $('admNewPin'),
-      admGameSelect: $('admGameSelect'),
-      admNewName: $('admNewName'),
-      admNewPrice: $('admNewPrice'),
-      admItemsList: $('admItemsList'),
-      admIconsList: $('admIconsList'),
-      newIconGameName: $('newIconGameName'),
-      newIconShortText: $('newIconShortText'),
-      newIconPreview: $('newIconPreview'),
-      newIconFile: $('newIconFile'),
-      newIconFileName: $('newIconFileName')
-    };
-
-    function getAdminPin() { return localStorage.getItem('gs_admin_pin') || '2026'; }
-    function getTgConfig() {
-      return {
-        token: (localStorage.getItem('gs_tg_token') || '').trim(),
-        chatId: (localStorage.getItem('gs_tg_chat') || '8818602284').trim()
-      };
-    }
-
-    function showToast(msg) {
-      const t = $('toast');
-      if (!t) return;
-      t.textContent = msg;
-      t.style.display = 'block';
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => { t.style.display = 'none'; }, 2600);
-    }
-
-    function saveStorage(key, val) {
-      try {
-        localStorage.setItem(key, JSON.stringify(val));
-        return true;
-      } catch {
-        showToast('Storage ပြည့်နေသည် — ပုံသေးသေး ရွေးပါ');
-        return false;
-      }
-    }
-
-    function readFileAsDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function renderLogo() {
-      const saved = localStorage.getItem('gs_logo') || '';
-      if (el.logoHomeBtn) {
-        el.logoHomeBtn.innerHTML = saved ? `<img src="${saved}" alt="Logo" />` : 'APK';
-      }
-      if (el.admLogoPreview) {
-        el.admLogoPreview.innerHTML = state.draftLogo ? `<img src="${state.draftLogo}" alt="Preview" />` : 'APK';
-      }
-    }
-
-    function getGameMeta(game) {
-      if (ICON_STYLES[game]) return ICON_STYLES[game];
-      const custom = state.customGames.find((g) => g.name === game);
-      if (custom) {
-        return {
-          text: (custom.short || game.slice(0, 3)).toUpperCase(),
-          bg: custom.bg || 'linear-gradient(135deg,#2563eb,#7c3aed)',
-          sold: `${state.packages.filter((p) => p.game === game).length} pkgs`
-        };
-      }
-      return {
-        text: game.slice(0, 3).toUpperCase(),
-        bg: 'linear-gradient(135deg,#374151,#6b7280)',
-        sold: `${state.packages.filter((p) => p.game === game).length} pkgs`
-      };
-    }
-
-    function getAllGamesList() {
-      return [...new Set([
-        ...Object.keys(ICON_STYLES),
-        ...state.customGames.map((g) => g.name),
-        ...state.packages.map((p) => p.game).filter(Boolean)
-      ])];
-    }
-
-    function maskEmail(email) {
-      const [user, domain] = String(email || '').split('@');
-      if (!domain) return email;
-      return `${user.slice(0, 3)}****@${domain}`;
-    }
-
-    function openSuccess(msg) {
-      if (el.successMessageText) el.successMessageText.textContent = msg;
-      el.successModal?.classList.add('open');
-    }
-
-    function renderAccountProfile() {
-      const saved = safeJson('gs_user_account', null);
-      if (!saved) return;
-      if (el.acctNameText) el.acctNameText.textContent = saved.username || 'Aung2012';
-      if (el.acctAvatar) el.acctAvatar.textContent = (saved.username || 'A').slice(0, 1).toUpperCase();
-      if (el.acctSubText) el.acctSubText.textContent = `${saved.phone || WAVE_PHONE} · ${saved.email || 'WavePay'}`;
-      if (el.acctVerifyBadge) el.acctVerifyBadge.textContent = saved.verified ? 'Email ✓ ⌄' : 'Unverified ⌄';
-    }
-
-    function showBanner(msg) {
-      if (!el.banner) return;
-      el.banner.style.display = 'block';
-      el.banner.textContent = msg;
-    }
-
-    function showScreen(name) {
-      ['home', 'detail', 'history', 'account'].forEach((k) => {
-        const node = $(`${k}Screen`);
-        if (node) node.classList.toggle('active', k === name);
-      });
-      $('navShop')?.classList.toggle('active', name === 'home' || name === 'detail');
-      $('navOrders')?.classList.toggle('active', name === 'history');
-      $('navAccount')?.classList.toggle('active', name === 'account');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    async function sbFetch(path, options = {}) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-        ...options,
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-          'Content-Type': 'application/json',
-          Prefer: 'return=representation',
-          ...(options.headers || {})
-        }
-      });
-      if (!res.ok) throw new Error((await res.text()) || `HTTP ${res.status}`);
-      return res.json();
-    }
-
-    function saveLocalPackages() { saveStorage('gs_local_packages', state.packages); }
-    function saveHiddenGames() { saveStorage('gs_hidden_games', state.hiddenGames); }
-    function saveCustomIcons() { return saveStorage('gs_custom_icons', state.customIcons); }
-    function saveCustomGames() { return saveStorage('gs_custom_games', state.customGames); }
-
-    function renderGames() {
-      if (!el.gamesGrid) return;
-      const hidden = new Set(state.hiddenGames);
-      const games = getAllGamesList().filter((g) => g && !hidden.has(g));
-      el.gamesGrid.innerHTML = games.length ? games.map((game) => {
-        const meta = getGameMeta(game);
-        const customImg = state.customIcons[game];
-        const iconHtml = customImg ? `<img src="${customImg}" alt="${game}" />` : meta.text;
-        return `
-          <button type="button" class="product-card" data-game="${game}">
-            <div class="prod-icon" style="background:${meta.bg};">${iconHtml}</div>
-            <div class="prod-info">
-              <div class="prod-name">${game}</div>
-              <div class="prod-sub">${meta.sold}</div>
-            </div>
-          </button>
-        `;
-      }).join('') : '<div class="muted">Game icon မရှိပါ။ Admin > Game Icons ထဲမှ အသစ်ထည့်နိုင်ပါသည်။</div>';
-      el.gamesGrid.querySelectorAll('[data-game]').forEach((b) => on(b, 'click', () => openGameDetail(b.dataset.game)));
-    }
-
-    function openGameDetail(game) {
-      state.selectedGame = game;
-      state.selectedTab = 'all';
-      if (el.detailTitle) el.detailTitle.textContent = game;
-      if (el.detailBannerTitle) el.detailBannerTitle.textContent = `${game.toUpperCase()} PRICE LIST`;
-      document.querySelectorAll('#pkgTabs .tab-btn').forEach((t, i) => t.classList.toggle('active', i === 0));
-      renderPackages();
-      showScreen('detail');
-    }
-
-    function renderPackages() {
-      if (!el.packagesGrid) return;
-      const q = state.pkgSearch.trim().toLowerCase();
-      const items = state.packages.filter((p) => {
-        if (p.game !== state.selectedGame) return false;
-        if (q && !String(p.name).toLowerCase().includes(q)) return false;
-        if (state.selectedTab === '2x') return String(p.name).toLowerCase().includes('diamond') || String(p.name).toLowerCase().includes('uc');
-        if (state.selectedTab === 'other') return String(p.name).toLowerCase().includes('pass') || String(p.name).toLowerCase().includes('premium') || String(p.name).toLowerCase().includes('pro');
-        return true;
-      });
-      el.packagesGrid.innerHTML = items.length ? items.map((p) => `
-        <button type="button" class="pkg-tile" data-pkg-id="${p.id}">
-          <div>
-            <span class="pkg-badge">Instant Delivery</span>
-            <div style="font-size:12px;font-weight:700;">${p.name}</div>
-          </div>
-          <div class="pkg-price">${getPrice(p).toLocaleString()} Ks</div>
-        </button>
-      `).join('') : '<div class="muted">Package မတွေ့ပါ။</div>';
-
-      el.packagesGrid.querySelectorAll('[data-pkg-id]').forEach((btn) => {
-        on(btn, 'click', () => {
-          const pkg = state.packages.find((x) => String(x.id) === String(btn.dataset.pkgId));
-          if (!pkg) return;
-          state.selectedPkg = pkg;
-          const isTelegram = /telegram/i.test(pkg.game);
-          const isCapCut = /capcut/i.test(pkg.game);
-          if (el.playerIdLabel) el.playerIdLabel.textContent = isTelegram ? 'Telegram @username' : (isCapCut ? 'CapCut Email / Account' : 'Player ID / Zone ID');
-          if (el.playerIdInput) {
-            el.playerIdInput.placeholder = isTelegram ? 'ဥပမာ @yourname' : (isCapCut ? 'ဥပမာ user@email.com' : 'ဥပမာ 123456789 (1234)');
-            const savedId = localStorage.getItem('gs_saved_id') || '';
-            if (savedId && !el.playerIdInput.value) el.playerIdInput.value = savedId;
-          }
-          if (el.orderSummaryText) el.orderSummaryText.textContent = `${pkg.game} · ${pkg.name} (${state.selectedRegion})`;
-          if (el.orderPriceText) el.orderPriceText.textContent = `${getPrice(pkg).toLocaleString()} Ks`;
-          if (el.confirmInfoCheck) el.confirmInfoCheck.checked = false;
-          el.orderModal?.classList.add('open');
-        });
-      });
-    }
-
-    function renderOrders() {
-      if (el.orderCount) el.orderCount.textContent = state.orders.length;
-      if (el.historyTitle) el.historyTitle.textContent = 'အော်ဒါများ';
-      if (el.ordersList) {
-        el.ordersList.innerHTML = state.orders.length ? state.orders.map((o) => `
-          <div class="order-row">
-            <div>
-              <div style="font-weight:700;font-size:13px;">${o.game || ''} - ${o.package_name || ''}</div>
-              <div class="muted">ID/Username: ${o.player_id} · ${Number(o.price || 0).toLocaleString()} MMK · Receipt: ${o.receipt_name || 'Missing'}</div>
-            </div>
-            <span class="badge">${o.status || 'pending'}</span>
-          </div>
-        `).join('') : '<div class="muted">မှတ်တမ်း မရှိသေးပါ။</div>';
-      }
-    }
-
-    async function loadPackages() {
-      const localRows = safeJson('gs_local_packages', null);
-      if (Array.isArray(localRows) && localRows.length) state.packages = localRows;
-      renderGames();
-      try {
-        const rows = await sbFetch('packages?select=*&order=id.asc');
-        if (Array.isArray(rows) && rows.length) {
-          const merged = [...rows];
-          const dbGames = new Set(rows.map((r) => r.game));
-          localRows?.forEach((r) => {
-            if (!dbGames.has(r.game) && state.customGames.some((cg) => cg.name === r.game)) merged.push(r);
-          });
-          state.packages = merged;
-          saveLocalPackages();
-          if (el.banner) el.banner.style.display = 'none';
-          renderGames();
-        }
-      } catch (err) {
-        showBanner(`Live DB error — local price list ပြနေသည်: ${err.message}`);
-      }
-    }
-
-    async function loadOrders() {
-      try {
-        state.orders = await sbFetch('orders?select=*&order=id.desc');
-      } catch {
-        state.orders = safeJson('gs_local_orders', []);
-      }
-      renderOrders();
-    }
-
-    async function saveOrder(payload) {
-      try {
-        await sbFetch('orders', { method: 'POST', body: JSON.stringify(payload) });
-        await loadOrders();
-      } catch {
-        state.orders.unshift({ id: Date.now(), ...payload });
-        saveStorage('gs_local_orders', state.orders);
-        renderOrders();
-      }
-    }
-
-    async function notifyTelegramOrder(caption, receiptFile) {
-      const { token, chatId } = getTgConfig();
-      if (!token || !chatId) return false;
-      try {
-        const fd = new FormData();
-        fd.append('chat_id', chatId);
-        fd.append('caption', caption);
-        if (receiptFile) fd.append('photo', receiptFile);
-        const endpoint = receiptFile ? 'sendPhoto' : 'sendMessage';
-        if (!receiptFile) fd.append('text', caption);
-        const res = await fetch(`https://api.telegram.org/bot${token}/${endpoint}`, { method: 'POST', body: fd });
-        const data = await res.json();
-        return !!data.ok;
-      } catch (_) {
-        return false;
-      }
-    }
-
-    function switchAdminTab(tab) {
-      document.querySelectorAll('.admin-tab').forEach((b) => b.classList.toggle('active', b.dataset.admTab === tab));
-      $('admPaneBot').style.display = tab === 'bot' ? 'block' : 'none';
-      $('admPaneItems').style.display = tab === 'items' ? 'block' : 'none';
-      $('admPaneIcons').style.display = tab === 'icons' ? 'block' : 'none';
-      if (tab === 'items') { fillAdminGameSelect(); renderAdminItems(); }
-      if (tab === 'icons') renderAdminIcons();
-    }
-
-    function openAdminModal() {
-      const cfg = getTgConfig();
-      state.draftLogo = localStorage.getItem('gs_logo') || '';
-      el.admBotToken.value = cfg.token;
-      el.admChatId.value = cfg.chatId;
-      el.admNewPin.value = '';
-      el.admLogoName.textContent = state.draftLogo ? 'Saved Logo' : '';
-      renderLogo();
-      switchAdminTab('bot');
-      el.adminModal?.classList.add('open');
-    }
-
-    function fillAdminGameSelect() {
-      const games = getAllGamesList();
-      el.admGameSelect.innerHTML = games.map((g) => `<option value="${g}">${g}</option>`).join('');
-      el.admGameSelect.value = state.selectedGame || games[0] || 'Mobile Legends';
-    }
-
-    function renderAdminItems() {
-      const game = el.admGameSelect.value;
-      const items = state.packages.filter((p) => p.game === game);
-      el.admItemsList.innerHTML = items.length ? items.map((p) => `
-        <div class="admin-item-row">
-          <div style="min-width:0;flex:1;"><div style="font-size:13px;font-weight:700;">${p.name}</div></div>
-          <input type="number" min="0" value="${getPrice(p)}" data-edit-id="${p.id}" style="width:104px;padding:6px 8px;color:#facc15;font-weight:700;" />
-          <button type="button" class="btn btn-danger" data-del-id="${p.id}">✕</button>
-        </div>
-      `).join('') : '<div class="muted">Item မရှိသေးပါ။</div>';
-    }
-
-    on(el.admItemsList, 'change', (e) => {
-      const inp = e.target.closest('[data-edit-id]');
-      if (!inp) return;
-      updatePackagePrice(inp.dataset.editId, Number(inp.value) || 0);
-    });
-
-    on(el.admItemsList, 'click', async (e) => {
-      const delBtn = e.target.closest('[data-del-id]');
-      if (!delBtn) return;
-      const id = delBtn.dataset.delId;
-      delBtn.disabled = true;
-      state.packages = state.packages.filter((p) => String(p.id) !== String(id));
-      saveLocalPackages();
-      try {
-        if (!String(id).startsWith('local_')) {
-          await sbFetch(`packages?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
-        }
-      } catch (_) {}
-      renderAdminItems();
-      renderGames();
-      renderPackages();
-      showToast('Item ဖျက်ပြီးပါပြီ');
-    });
-
-    function renderNewIconPreview() {
-      if (!el.newIconPreview) return;
-      const shortTxt = (el.newIconShortText?.value || '').trim().toUpperCase() || 'NEW';
-      el.newIconPreview.innerHTML = state.draftNewIconImg
-        ? `<img src="${state.draftNewIconImg}" alt="New Icon" />`
-        : shortTxt;
-    }
-
-    function renderAdminIcons() {
-      const allGames = getAllGamesList();
-      const hidden = new Set(state.hiddenGames);
-
-      el.admIconsList.innerHTML = allGames.map((g, idx) => {
-        const isHidden = hidden.has(g);
-        const meta = getGameMeta(g);
-        const customImg = state.customIcons[g];
-        const thumbHtml = customImg ? `<img src="${customImg}" alt="${g}" />` : meta.text;
-        const inputId = `admIconFile_${idx}`;
-
-        return `
-          <div class="admin-item-row">
-            <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-              <div class="adm-icon-thumb" style="background:${meta.bg};">${thumbHtml}</div>
-              <div style="min-width:0;">
-                <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${g}</div>
-                <div class="muted">${isHidden ? 'Hidden / ဖျက်ထားသည်' : (customImg ? 'Custom PFP' : 'Default')}</div>
-              </div>
-            </div>
-            <div class="adm-icon-actions">
-              <input type="file" id="${inputId}" accept="image/*" class="file-sr" data-icon-input="${g}" />
-              <label for="${inputId}" class="btn btn-blue" style="cursor:pointer;padding:7px 10px;font-size:11px;">Change</label>
-              ${customImg ? `<button type="button" class="btn btn-gray" data-reset-icon="${g}" style="padding:7px 10px;font-size:11px;">Reset</button>` : ''}
-              <button type="button" class="btn ${isHidden ? 'btn-green' : 'btn-danger'}" data-toggle-game="${g}" style="padding:7px 10px;font-size:11px;">
-                ${isHidden ? 'Show' : 'Delete'}
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      el.admIconsList.querySelectorAll('[data-icon-input]').forEach((inp) => {
-        on(inp, 'change', async (e) => {
-          const f = e.target.files?.[0];
-          const g = inp.dataset.iconInput;
-          if (!f || !g) return;
-          const dataUrl = await readFileAsDataUrl(f);
-          state.customIcons[g] = dataUrl;
-          if (!saveCustomIcons()) { delete state.customIcons[g]; return; }
-          renderAdminIcons();
-          renderGames();
-          showToast(`${g} icon ပြောင်းပြီးပါပြီ ✅`);
-        });
-      });
-
-      el.admIconsList.querySelectorAll('[data-reset-icon]').forEach((btn) => {
-        on(btn, 'click', () => {
-          delete state.customIcons[btn.dataset.resetIcon];
-          saveCustomIcons();
-          renderAdminIcons();
-          renderGames();
-          showToast('Icon Reset ပြီးပါပြီ');
-        });
-      });
-
-      el.admIconsList.querySelectorAll('[data-toggle-game]').forEach((btn) => {
-        on(btn, 'click', () => {
-          const g = btn.dataset.toggleGame;
-          if (state.hiddenGames.includes(g)) {
-            state.hiddenGames = state.hiddenGames.filter((x) => x !== g);
-            showToast(`${g} ပြန်တင်ပြီးပါပြီ`);
-          } else {
-            state.hiddenGames.push(g);
-            showToast(`${g} ဖျက်/ဝှက်ပြီးပါပြီ`);
-          }
-          saveHiddenGames();
-          renderAdminIcons();
-          renderGames();
-        });
-      });
-    }
-
-    on(el.newIconShortText, 'input', renderNewIconPreview);
-    on(el.newIconFile, 'change', async (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      el.newIconFileName.textContent = `✓ ${f.name}`;
-      state.draftNewIconImg = await readFileAsDataUrl(f);
-      renderNewIconPreview();
-    });
-
-    let isAddingIcon = false;
-    on($('addNewIconBtn'), 'click', async () => {
-      if (isAddingIcon) return;
-      isAddingIcon = true;
-      try {
-        const name = (el.newIconGameName?.value || '').trim();
-        const shortTxt = (el.newIconShortText?.value || '').trim().toUpperCase() || name.slice(0, 3).toUpperCase();
-        if (!name) return showToast('Game နာမည် ထည့်ပါ');
-
-        const file = el.newIconFile?.files?.[0];
-        let imgData = state.draftNewIconImg || '';
-        if (file && !imgData) imgData = await readFileAsDataUrl(file);
-
-        if (!ICON_STYLES[name] && !state.customGames.some((g) => g.name === name)) {
-          state.customGames.push({ name, short: shortTxt, bg: 'linear-gradient(135deg,#2563eb,#7c3aed)' });
-          saveCustomGames();
-        }
-        if (imgData) {
-          state.customIcons[name] = imgData;
-          if (!saveCustomIcons()) { delete state.customIcons[name]; return; }
-        }
-        state.hiddenGames = state.hiddenGames.filter((g) => g !== name);
-        saveHiddenGames();
-
-        if (!state.packages.some((p) => p.game === name)) {
-          state.packages.push({ id: `local_${Date.now()}`, game: name, name: 'Starter Pack', price_mmk: 5000 });
-          saveLocalPackages();
-        }
-
-        el.newIconGameName.value = '';
-        el.newIconShortText.value = '';
-        el.newIconFile.value = '';
-        el.newIconFileName.textContent = '';
-        state.draftNewIconImg = '';
-        renderNewIconPreview();
-        renderAdminIcons();
-        fillAdminGameSelect();
-        renderGames();
-        showToast(`${name} icon ထည့်ပြီးပါပြီ ✅`);
-      } finally {
-        isAddingIcon = false;
-      }
-    });
-
-    async function addPackageItem() {
-      const game = el.admGameSelect.value;
-      const name = (el.admNewName.value || '').trim();
-      const price = Number(el.admNewPrice.value);
-      if (!name) return showToast('Item နာမည် ထည့်ပါ');
-      const newRow = { id: `local_${Date.now()}`, game, name, price_mmk: Number.isFinite(price) ? price : 0 };
-      state.packages.push(newRow);
-      saveLocalPackages();
-      try {
-        const [created] = await sbFetch('packages', { method: 'POST', body: JSON.stringify({ game, name, price_mmk: newRow.price_mmk }) });
-        if (created?.id) { newRow.id = created.id; saveLocalPackages(); }
-      } catch (_) {}
-      el.admNewName.value = '';
-      el.admNewPrice.value = '';
-      renderAdminItems(); renderGames(); renderPackages();
-      showToast('Item ထည့်ပြီးပါပြီ ✅');
-    }
-
-    async function updatePackagePrice(id, price) {
-      const target = state.packages.find((p) => String(p.id) === String(id));
-      if (!target) return;
-      target.price_mmk = price; target.price = price;
-      saveLocalPackages();
-      try {
-        if (!String(id).startsWith('local_')) {
-          await sbFetch(`packages?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ price_mmk: price }) });
-        }
-      } catch (_) {}
-      renderPackages();
-      showToast('ဈေးနှုန်း ပြင်ပြီးပါပြီ ✅');
-    }
-
-    on(el.admLogoFile, 'change', async (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      el.admLogoName.textContent = `✓ ${f.name}`;
-      state.draftLogo = await readFileAsDataUrl(f);
-      renderLogo();
-      showToast('Logo ရွေးပြီးပါပြီ · Save Settings နှိပ်ပါ');
-    });
-
-    on($('admResetLogoBtn'), 'click', () => {
-      state.draftLogo = '';
-      localStorage.removeItem('gs_logo');
-      if (el.admLogoFile) el.admLogoFile.value = '';
-      el.admLogoName.textContent = '';
-      renderLogo();
-      showToast('Logo Reset ပြီးပါပြီ');
-    });
-
-    on($('admSaveBotBtn'), 'click', () => {
-      try {
-        if (state.draftLogo) localStorage.setItem('gs_logo', state.draftLogo);
-        else localStorage.removeItem('gs_logo');
-      } catch {
-        return showToast('Logo ပုံကြီးလွန်းသည် — ပုံသေးသေး ရွေးပါ');
-      }
-      localStorage.setItem('gs_tg_token', (el.admBotToken.value || '').trim());
-      localStorage.setItem('gs_tg_chat', (el.admChatId.value || '').trim() || '8818602284');
-      const newPin = (el.admNewPin.value || '').trim();
-      if (newPin) { localStorage.setItem('gs_admin_pin', newPin); el.admNewPin.value = ''; }
-      renderLogo();
-      showToast('Settings Saved ✅');
-    });
-
-    on($('admRestoreIconsBtn'), 'click', () => {
-      state.hiddenGames = [];
-      state.customIcons = {};
-      state.customGames = [];
-      saveHiddenGames();
-      saveCustomIcons();
-      saveCustomGames();
-      renderAdminIcons();
-      fillAdminGameSelect();
-      renderGames();
-      showToast('Default Icons ပြန်တင်ပြီးပါပြီ ✅');
-    });
-
-    document.querySelectorAll('.admin-tab').forEach((b) => on(b, 'click', () => switchAdminTab(b.dataset.admTab)));
-
-    let logoTaps = 0;
-    on(el.logoHomeBtn, 'click', () => {
-      showScreen('home');
-      if (++logoTaps >= 5) { logoTaps = 0; el.pinModal?.classList.add('open'); }
-    });
-    if (new URLSearchParams(location.search).get('admin') === '1') el.pinModal?.classList.add('open');
-
-    on($('openAdminFromAcctBtn'), 'click', () => el.pinModal?.classList.add('open'));
-    on($('closePinModal'), 'click', () => el.pinModal?.classList.remove('open'));
-    on($('unlockAdminBtn'), 'click', () => {
-      if (($('adminPinInput')?.value || '').trim() !== getAdminPin()) return showToast('PIN မှားနေပါသည်');
-      $('adminPinInput').value = '';
-      el.pinModal?.classList.remove('open');
-      openAdminModal();
-    });
-    on($('closeAdminModal'), 'click', () => el.adminModal?.classList.remove('open'));
-    on(el.admGameSelect, 'change', renderAdminItems);
-    on($('admAddBtn'), 'click', addPackageItem);
-
-    const goHistory = () => { renderOrders(); showScreen('history'); };
-    on($('navShop'), 'click', () => showScreen('home'));
-    on($('detailGamesBtn'), 'click', () => showScreen('home'));
-    on($('backFromDetailBtn'), 'click', () => showScreen('home'));
-    on($('backFromHistoryBtn'), 'click', () => showScreen('home'));
-    on($('bellOrdersBtn'), 'click', goHistory);
-    on($('modeHistory'), 'click', goHistory);
-    on($('navOrders'), 'click', goHistory);
-    on($('acctOrdersBtn'), 'click', goHistory);
-    on($('navAccount'), 'click', () => showScreen('account'));
-    on($('loyaltyAboutBtn'), 'click', () => alert('Order တင်တိုင်း Loyalty points ရရှိနိုင်ပါသည်။'));
-
-    document.querySelectorAll('[data-acc]').forEach((btn) => on(btn, 'click', () => btn.closest('.accordion-card')?.classList.toggle('open')));
-
-    on($('openRegisterBtn'), 'click', () => {
-      el.authTitle.textContent = 'Create Your Account';
-      el.registerForm.style.display = 'block';
-      el.otpVerifyForm.style.display = 'none';
-      el.authModal?.classList.add('open');
-    });
-    on($('closeAuthModal'), 'click', () => el.authModal?.classList.remove('open'));
-    on($('backToRegisterBtn'), 'click', () => {
-      el.authTitle.textContent = 'Create Your Account';
-      el.registerForm.style.display = 'block';
-      el.otpVerifyForm.style.display = 'none';
-    });
-
-    function issueDemoOtp(email) {
-      state.demoOtp = String(Math.floor(100000 + Math.random() * 900000));
-      el.demoOtpCodeText.textContent = state.demoOtp;
-      el.otpTargetBanner.innerHTML = `<strong>${maskEmail(email)}</strong> ထဲကို ပို့ထားတဲ့ verification code 6 လုံးကို ထည့်ပေးပါ။`;
-      openSuccess('Verification code ကို Email ပို့ပြီးပါပြီ။ Code ဖြည့်ပြီး account ကို activate လုပ်ပါ။');
-    }
-
-    on(el.registerForm, 'submit', (e) => {
-      e.preventDefault();
-      if (($('regPassword')?.value || '') !== ($('regRetypePassword')?.value || '')) return alert('Password နှစ်ခု မတူညီပါ။');
-      state.pendingAuth = { username: ($('regUsername')?.value || '').trim(), phone: ($('regPhone')?.value || '').trim(), email: ($('regEmail')?.value || '').trim() };
-      el.authTitle.textContent = 'Verify Email Code';
-      el.registerForm.style.display = 'none';
-      el.otpVerifyForm.style.display = 'block';
-      el.otpCodeInput.value = '';
-      issueDemoOtp(state.pendingAuth.email);
-    });
-
-    on($('resendOtpBtn'), 'click', () => { if (state.pendingAuth?.email) issueDemoOtp(state.pendingAuth.email); });
-
-    on(el.otpVerifyForm, 'submit', (e) => {
-      e.preventDefault();
-      const code = (el.otpCodeInput?.value || '').trim();
-      if (code !== state.demoOtp && code !== '246810') return alert(`Verification code မမှန်ပါ။ Test Code: ${state.demoOtp}`);
-      localStorage.setItem('gs_user_account', JSON.stringify({
-        username: state.pendingAuth?.username || 'Aung2012',
-        phone: state.pendingAuth?.phone || WAVE_PHONE,
-        email: state.pendingAuth?.email || '',
-        verified: true
-      }));
-      renderAccountProfile();
-      el.authModal?.classList.remove('open');
-      openSuccess('အကောင့်ဖွင့်ခြင်းအောင်မြင်ပါတယ်...');
-    });
-
-    on($('closeSuccessBtn'), 'click', () => el.successModal?.classList.remove('open'));
-
-    on($('navTg'), 'click', () => el.tgModal?.classList.add('open'));
-    const closeTg = () => el.tgModal?.classList.remove('open');
-    on($('closeTgModal'), 'click', closeTg);
-    on(el.tgModal, 'click', (e) => { if (e.target === el.tgModal) closeTg(); });
-
-    on($('copyTgChannelBtn'), 'click', async () => { try { await navigator.clipboard.writeText('APK Game Shop'); } catch {} alert('Copy ပြီးပါပြီ: APK Game Shop'); });
-    on($('copyTgOwnerBtn'), 'click', async () => { try { await navigator.clipboard.writeText('@Arden98155'); } catch {} alert('Copy ပြီးပါပြီ: @Arden98155'); });
-
-    on(el.pkgSearchInput, 'input', (e) => { state.pkgSearch = e.target.value; renderPackages(); });
-    document.querySelectorAll('#regionRow .region-pill').forEach((pill) => on(pill, 'click', () => {
-      state.selectedRegion = pill.dataset.region;
-      document.querySelectorAll('#regionRow .region-pill').forEach((x) => x.classList.toggle('active', x === pill));
-    }));
-    document.querySelectorAll('#pkgTabs .tab-btn').forEach((tab) => on(tab, 'click', () => {
-      state.selectedTab = tab.dataset.tab;
-      document.querySelectorAll('#pkgTabs .tab-btn').forEach((x) => x.classList.toggle('active', x === tab));
-      renderPackages();
-    }));
-
-    on(el.saveIdBtn, 'click', () => {
-      const val = (el.playerIdInput?.value || '').trim();
-      if (!val) return alert('ID / Account အရင်ဖြည့်ပါ။');
-      localStorage.setItem('gs_saved_id', val);
-      alert(`Save ပြီးပါပြီ: ${val}`);
-    });
-
-    const closeOrder = () => el.orderModal?.classList.remove('open');
-    on($('closeOrderModal'), 'click', closeOrder);
-    on($('cancelOrderBtn'), 'click', closeOrder);
-
-    on(el.orderForm, 'submit', async (e) => {
-      e.preventDefault();
-      if (!state.selectedPkg) return;
-      const receiptFile = el.orderReceiptInput?.files?.[0];
-      if (!receiptFile) return alert('Receipt ပုံမထည့်ရင် Order မတင်နိုင်ပါ။ AI ဖြင့်ပြုပြင်ထားသောပုံများ ထည့်ပါက Ban ခံရမည်။');
-      const playerId = (el.playerIdInput?.value || '').trim();
-      const price = getPrice(state.selectedPkg);
-      const pkgLabel = `${state.selectedPkg.name} (${state.selectedRegion})`;
-
-      el.orderSubmitBtn.disabled = true;
-      await saveOrder({
-        game: state.selectedGame,
-        package_name: pkgLabel,
-        price,
-        player_id: playerId,
-        receipt_name: receiptFile.name,
-        status: 'pending'
-      });
-
-      const savedUser = safeJson('gs_user_account', null);
-      const caption = `🛒 NEW ORDER\n👤 ${savedUser?.username || 'Guest'} (${savedUser?.email || '-'})\n🎮 ${state.selectedGame} — ${pkgLabel}\n💰 ${price.toLocaleString()} Ks\n🆔 ${playerId}\n💳 WavePay: ${WAVE_PHONE}`;
-      const sent = await notifyTelegramOrder(caption, receiptFile);
-      el.orderSubmitBtn.disabled = false;
-
-      el.orderForm.reset();
-      closeOrder();
-      goHistory();
-      if (sent) showToast('Order တင်ပြီး TG Bot ဆီ Notify ပို့ပြီးပါပြီ ✅');
-      else {
-        try { await navigator.clipboard.writeText(caption); } catch (_) {}
-        showToast('Order သိမ်းပြီးပါပြီ (Bot Token မထည့်ရသေး၍ Copy ကူးထားသည်)');
-      }
-    });
-
-    renderLogo();
-    renderNewIconPreview();
-    renderAccountProfile();
-    loadPackages();
-    loadOrders();
-  </script>
-</body>
-</html>
+---
+name: "saas-motion-video"
+description: "Use when the user wants a SaaS-style motion graphics video or edit: fast camera moves, motion blur, smooth 60 fps, clean fonts, synced sound effects, matched to a reference."
+---
+
+# SaaS motion video
+
+Note for the text-only version: the folders assets/sfx/, scripts/ and examples/ come only with the .skill package. If they are missing, use the user's own sound files, follow the mixing rules in section 7 by hand with ffmpeg, and build the scene from the rules in sections 3A and 3B.
+
+Make a product motion video that feels hand-animated by a motion designer. Reply in the user's language (often Burmese). Also follow the video-making skill for rendering if it is available.
+
+## 1. Inputs
+
+Look for these in the conversation first. Ask once, in one message, only for what is missing.
+
+- Reference video or screenshots
+- Product name, logo, app screenshots, on-screen text
+- Sound effect files only if the user wants something other than the library in section 7
+- Length and aspect ratio. Default: 15-25 seconds, 16:9, 1920x1080, 60 fps
+
+Never invent product claims, numbers, customer names or reviews. If text is missing, use clearly marked placeholders and say so.
+
+## 2. Study the reference
+
+1. Read its size, frame rate and length with ffprobe.
+2. Extract a contact sheet for the whole video, then dense frames around each cut and fast move.
+3. Write down, with timestamps: shot lengths, camera moves, easing shape, blur amount, colors (hex), type size and weight, layout, transitions.
+4. Match the timing, easing, palette and layout style. Use the user's own product, text and logo, not the reference's brand assets.
+
+If the user sends no new reference, use the house style in section 3A. It was measured from three videos the user chose, and it is the look they want by default.
+
+## 3. Plan the shots
+
+Write a short shot list before animating: time range, what is on screen, camera move, transition out, sound cue. A 15 second default:
+
+| Time | Shot |
+|---|---|
+| 0-2 s | Hook: one short line of text, quick push-in |
+| 2-5 s | Product UI arrives, camera swings to a new angle |
+| 5-11 s | Two or three features, each a fast move to a UI close-up |
+| 11-15 s | Pull back, logo and call to action, hold still |
+
+One idea per shot. Keep text on screen long enough to read twice.
+
+### Story and rhythm
+
+- Tell one story: the problem, the product solving it, the result. Show a real task being done in the UI, not a list of features.
+- Limit on-screen text to about six words per shot.
+- Alternate fast and calm: after a quick move, hold for 0.8-1.5 s so the viewer can take it in. Constant speed looks amateur.
+- Vary shot size: wide, medium, extreme close-up. Do not put two shots of the same size and angle together.
+
+### Approve before animating
+
+Make 3-4 full-size style frames (hook, main UI shot, close-up, end card) and show them to the user. Animate after they approve the look. Skip this only if they ask to go straight to the video.
+
+## 3A. House style (measured from the user's three references)
+
+Mix these recipes in one video. Text animation matters most to the user, so give it the most care. Times are in ms, so they hold at 60 fps (the references were 30 fps, so timings are accurate to about 33 ms). em is the font size. Copy the motion and color behavior only: never reuse the reference brands' logos, names, footage, mascots or wording.
+
+### Text animations
+
+In every recipe the text arrives in an accent color and turns black from the first letter to the last. That color wave is the signature. Never fade in plain black text.
+
+T1. Letter cascade (big opening word). One letter every 33-65 ms. Each letter starts about 0.4 em low, at 0 opacity and slightly blurred, and rises to the baseline in 200-270 ms with a fast-out ease. The letters at the end sit lower than those before, so the word looks like a staircase settling. Letter gaps start wide and close to tight tracking. Color goes pale grey-lilac #d7d6dc, then #a979c9, then lilac #c991f1, then black. The black comes down from the top of the letters, so for a moment each letter is black on top and lilac at the bottom. All black about 350 ms after the first letter.
+
+T2. Word rise. One word every 100-200 ms. Each word starts 0.3-0.4 em low, grey and blurred for the first 1-2 frames, and settles in about 250 ms. The line re-centers smoothly as each word is added. A word can also drop from above with a stronger blur (about 0.15 em) for contrast.
+
+T3. Gradient sweep. A word appears whole in the light accent. A black-to-accent gradient then travels left to right through the line over 0.8-1.2 s. The first word is already black while the last still holds the accent, and the last word may keep some color when the shot cuts.
+
+T4. Word-by-word pop with spread spacing. Words appear about 67 ms apart with extra-wide word gaps, the newest softly blurred at its right end. Over 300 ms the gaps close to normal while the line slides left to stay centered.
+
+T5. Keyword typed in accent. The line so far is black. The key word is typed one letter every 33-65 ms in lilac #cf98ea, with its newest letters darkening first when the word ends in black, and the whole word is black about 400 ms after its last letter.
+
+T6. Cursor typing that becomes an object. Big light-weight text is typed at 33-65 ms a letter with a solid violet bar #833fdf as the cursor, 1.4 em tall. After the last letter the bar widens with acceleration for about 230 ms, and at the cut it has become a block in the next scene (a timeline clip, a button, a panel).
+
+T7. Size snap on a cut. Show one word very large. In its last 100 ms it slides left, speeding up. Cut while it is moving: the next frame has the same word 2-3 times smaller, still moving left and slowing down, with the next words joining after it. Use this to go from one big word to a full sentence.
+
+T8. Scrolling list with a selector. A fixed arrow on the left in #743ddb. A vertical list moves up one row at a time, about 0.9 s per item: a fast step of about 200 ms, then a slow creep. The active row has a gradient from #703fc4 to #cdb6f0, the others are flat #c7c7c7. A bar (#8845ff to #caabff) runs from the right edge of the frame to the active word and changes length to fit each word.
+
+T9. Weight contrast. Set one or two words bold and the rest regular in the same line, such as regular, bold, bold.
+
+T10. Prompt typing in the UI. Inside an input box, black text types quickly and only the newest 2-4 letters are violet.
+
+For Burmese text, split by whole syllable or grapheme cluster (Intl.Segmenter), never by code point, or the vowels and stacked consonants break. Keep normal letter spacing, and use words or syllables for T1 and T5.
+
+### Text color sets
+
+Pick one set per scene and match it to the background.
+
+| Set | Arrives as | Passes through | Ends |
+|---|---|---|---|
+| Lilac (white scenes) | #c991f1 | #a979c9 | #000000 |
+| Violet (soft white and violet glow) | #8558e6 | #5f42a1, #2c1a4a | #000000 |
+| Blue (white to light grey) | #89a5db | #7697d0, #25304c | #000000 |
+| Pink (over a warm landscape) | #f0bbcb | #c7a5af, #2e1c1b | #000000 |
+
+If the user's brand has its own accent, build a set the same way: light accent, mid, very dark accent, black.
+
+### Backgrounds
+
+- Plain near-white #fcfcfc for text scenes. This is the most used.
+- Near-white with soft violet glows #e5d6fc in the lower left and lower middle.
+- White fading to light grey at the bottom.
+- Near-black #17030d with a violet glow #8e61dd from below, for UI close-ups.
+- A blurred bright landscape with a grid of small white dots over it, behind UI windows. Use the user's own or licensed images.
+
+### Element animations
+
+- E1. Star guide. A small four-point star, violet fading to white, flies in on an arc with a wide pale trail. It bounces off the first word (the word appears on contact), arcs over the line, lands at the end and stays there as a slowly turning separator.
+- E2. Tilted window fly-in. An app window comes from below in about 500 ms, turned in 3D (roughly 15-25 degrees on Y, a few degrees on X and Z), large enough to run off the frame. The far side is out of focus and sharpens as it settles, then it drifts slowly. A thin rim light, violet on one side and mint #66cbba on the other, glows around its edge.
+- E3. Row lift-out. The cursor hovers over a row, the row rises with a shadow, the rest of the window blurs and fades, and the camera pushes in until that row fills the width. Its small label shrinks slightly when clicked.
+- E4. Selection-frame morph. A picture sits inside a design-tool frame: hairline guides across the whole screen and violet dots on the corners. The frame shrinks slowly, then collapses fast to a thin violet bar, which becomes the T6 cursor.
+- E5. Timeline blocks. Flat rounded blocks in pink #ef89fe, violet #833fdf and dark green #2d6259 with a mint waveform #66bdae, and a blue playhead #0b85e9. The blocks slide in from the right and settle in about 300 ms while the playhead moves across.
+- E6. Card fan. Cards appear one every 200-270 ms from a small point beside the text, start as a plain blue-violet gradient (#1f95f3 to #6e86ff), and their picture wipes in from one side. They grow and swing along a curve toward the viewer, the oldest nearest, passing around the text.
+- E7. Live data panel. A dark translucent panel grows open downward while numbers count up fast then slow (about 1 s), a progress bar fills in pale yellow to mint (#ebf8ad to #9cd7a4), small line charts draw, and rows appear one after another.
+- E8. Toggle and button press. The hand cursor arrives and dips. A selected fill slides or fades from one option to the other in about 150 ms. A main button shrinks about 20%, a light sheen crosses it, and it springs back.
+- E9. Pixel burst. After a click on send, a small rainbow glint appears at the button and square tiles in blue and violet spread across the panel in about 200 ms. Cut from there.
+- E10. Color develop. A new picture appears full screen in false pink and orange, shrinks into the E4 frame, and its true colors return over about 1 s, foreground first.
+- E11. Drag and drop. A grabbing hand carries a tilted thumbnail along a curve into an input box. It straightens, shrinks into place and the text types (T10).
+- E12. End card. The logo mark appears first, slides left as the name joins it, then a small line arrives word by word (33 ms apart). Behind it the product screen is washed out with white, and everything scales up slowly until the end.
+
+### Rhythm of the references
+
+- Text shots last 0.6-1.8 s, UI shots 2-5 s, the end card 4-5 s.
+- Plain white text shots alternate with rich UI or landscape shots.
+- Most scene changes are hard cuts made in the middle of a fast move, not fades.
+- Text lines keep drifting or re-centering a little, so nothing is fully still.
+- About one third of the frame width for a line of text, with plenty of empty space. Medium weight for statements, light weight for T6.
+
+### How to combine
+
+For 15 s use about four text recipes and three or four element recipes, with one color set leading. Good default: E1 + T4 hook, T7 into T2 for the problem, E2 + E3 for the product, T8 for features, E8 then E9 for the action, E12 to close.
+
+## 3B. Edit direction (what the user asked for after seeing previews)
+
+These rules come from the user's feedback. They win over 3A where the two differ. A working example of all of it is in examples/; start from it instead of from zero.
+
+### Text: smoother and softer
+
+- Animate syllable by syllable, never as one block and never letter by letter in Burmese. examples/index.html has a tested pattern (SY) that keeps vowels and stacked letters whole.
+- Each syllable takes about 0.85 s to settle with a strong ease-out, 45-70 ms after the one before. It comes from a wide blur (about 0.32 em) through four smaller steps to sharp, rises 0.4 em, scales from 1.14 to 1, and its accent color melts into the final color over about 0.85 s.
+- Text also leaves softly: it blurs out, lifts a little and fades over 0.45 s, just as the camera starts to move. Never cut text off.
+- The line keeps drifting slightly while it is read.
+- Never run live CSS blur on a phone. It stutters. Draw each syllable once per blur strength and crossfade between them.
+- On photo or video backgrounds text ends white with a soft shadow. On plain light backgrounds it ends black.
+
+### Camera: use every kind of move
+
+The camera never only cuts. Place the lines apart in one large space and travel between them. In one video use all of these, not one repeated:
+
+- zoom in and zoom out (hold a slow push of 6-15% while text is read)
+- side to side, including one long sentence that is read by panning along it at zoom 1.7, then pulling out to show it whole
+- up and down through the center
+- diagonal, with the zoom dipping 18-30% in the middle of the move
+- a small roll of 1.5-5 degrees during moves only, back to level at rest
+
+Moves last 0.6-0.8 s with an ease-in-out, and holds 0.7-1.2 s. All moves carry motion blur, zooms as well as pans: average sub-frames over a shutter of about 1.5 frames, with enough samples that no ghost copies show (5 px or less between samples).
+
+### Backgrounds
+
+- Use the background clips the user supplies, full frame, in an order that follows the feeling of the words. Interpolate slow clips to 60 fps with optical flow.
+- The background zooms and moves with the camera, at a smaller amount (zoom to the power 0.5, a few hundred pixels of travel), plus its own slow zoom in and out of about 10%. It is never still.
+- Pull focus: the background is sharp while the camera arrives, then blurs and darkens a little as the text lands, and sharpens again as the camera leaves.
+- Keep the picture about 1.35 times larger than the frame so moves never show an edge. Say so when a clip is too small to be real HD, and ask for the original file. Mention any watermark on a clip and ask if they may use it.
+
+### Transitions between backgrounds
+
+- Never a hard cut. Overlap the two pictures for 0.4 s with a smooth curve, while both keep moving in the same direction at the same speed, and add a blur that peaks in the middle (about 15 px at 1080p).
+- Use different directions: one zoom straight through, one vertical sweep, one color develop (E10).
+
+### Blur
+
+The user likes a lot of it: text in, text out, motion blur on every move, focus pulls, transitions, and depth behind the end card. The words must still be fully sharp for at least 0.7 s each.
+
+### Glass UI
+
+Use glass for one or two elements in a video, such as the product window and the end card, and nothing else. Blur what is behind it, magnify it by about 8%, add a thin bright edge and a soft violet and mint rim.
+
+### Preview first
+
+Always show a preview before the final file. If no Burmese font file is available for rendering, render everything except the text to a 60 fps video, and draw the text live over it in a private web page that loads Noto Sans Myanmar from Google Fonts, driven by the same camera path (cam.json). For the final MP4, ask for a .ttf font file.
+
+### Do not store
+
+Do not write the user's channel name, logo or profile picture into this skill. Ask for them, or take them from the conversation, each time.
+
+## 4. Motion rules
+
+- Frame rate: render true 60 fps. Every frame is drawn from its own time value. Never duplicate or interpolate frames from 30 fps.
+- Camera: put the scene in one 3D space (perspective, with rotateX, rotateY, translateZ and scale on a camera wrapper) and move the camera, not each item. Change angles quickly: about 0.6-0.8 s per move, then a slow drift so no shot is frozen.
+- Easing: strong ease-in-out for camera moves, fast-out and slow-settle for arrivals. No linear moves except slow drift. At most a very small overshoot.
+- Motion blur: average several sub-frame samples per output frame across the shutter time given in section 3B. Use 8 or more samples on fast moves and 1 on still moments. If samples show as separate ghosts, add samples. Text must be sharp once it settles.
+- Depth blur: blur background layers lightly to direct the eye, never the item being read.
+- Transitions: carry movement through the cut. The next shot starts in the same direction and at a similar speed.
+- Stagger: offset related items by 40-80 ms, with slightly uneven gaps.
+- One lead per moment: one thing moves first and the rest follow. Never start everything together.
+- UI acts like a real product: the cursor travels on a slight curve, slows before the click, and the button reacts. Text types in, numbers count, menus open from their button.
+- Matched transitions: turn one element into the next (a button grows into a panel, a card becomes the new screen) instead of fading. Use two or three transition types in the whole video.
+
+## 5. Look
+
+- Normal clean fonts: Inter first, or Roboto. Use one family and two weights. For Burmese text, use a font with proper Myanmar support (Noto Sans Myanmar or Padauk) and check stacked characters in a still. If none is installed, ask the user for a font file.
+- One background color, one text color, one accent, taken from the brand or reference.
+- Use the real UI screenshots, or rebuild the UI with realistic content. Rebuild any UI shown in close-up as vector or HTML so it stays sharp; never enlarge a screenshot past its real size.
+- Lay out on a grid with generous margins and one clear focal point per frame. Keep text inside the central 90%.
+- Set large Latin type tight (letter spacing about -2 to -4%; leave Burmese at normal spacing) and make the size contrast obvious: a headline at least 2.5 times the supporting text.
+- Use one light direction for the whole video, with soft layered shadows that change as objects lift. Add very light grain to stop banding in smooth backgrounds.
+
+### Must not look AI-made
+
+Avoid these unless the reference or the house style in section 3A has them:
+
+- Purple-to-blue gradients, neon glow, floating orbs, particles
+- Glass cards, identical rounded card grids, emoji used as icons
+- Every item fading up the same way
+- Everything centered in every shot
+- Generic slogans such as "Unlock your potential"
+- Garbled or filler text inside the UI
+
+## 6. Build and render
+
+1. Build the scene as an HTML page whose whole state comes from one function, seek(t). Use no CSS transitions, timers or random values without a fixed seed.
+2. Capture stills at the busiest moments and in the middle of fast moves. Look at them and fix overlap, clipping, unreadable text and ghosting.
+3. Render a short test of the fastest move and check consecutive frames for jumps.
+4. Step the clock in headless Chrome, blend the blur samples, and pipe frames to ffmpeg. Encode one file per scene with the same settings: H.264, yuv420p, CRF about 16-18, 60 fps.
+5. Join the scenes, then add audio without re-encoding the video.
+
+## 7. Sound effects
+
+The skill carries its own sound library, cut from clips the user supplied, in assets/sfx/. assets/sfx/sfx.json lists every file with its length, peak time and suggested use. The use labels were set from waveforms and from what was on screen, not by listening.
+
+### Which sounds to use
+
+- **assets/sfx/main/ is the main set. Use it first, for every video.** It comes from the user's chosen 8 second clip, and it sets the character of the sound. Aim for at least 80% of the cues from here.
+- **assets/sfx/support/** only fills gaps the main set does not cover: typing keys, an enter key, a bigger scene change, a soft panel move.
+- main/full_8s.wav is the whole original track. Use it as it is only when the user asks, or for a video of about 8 seconds whose hits are timed to it.
+- If the user sends new sounds in the conversation, those come before the library.
+- Never bring back any app or platform end-card sound (such as the TikTok outro). When the user supplies a new clip, find the end card, cut the audio before it starts, and keep watermarked frames out of the video.
+
+### Match sound to movement
+
+| Movement | Main sound |
+|---|---|
+| Camera move, scene change (T7, whip cuts) | whoosh_deep_a, or whoosh_deep_tail for a gentle one |
+| Window fly-in (E2) | whoosh_deep_b |
+| Size snap or heavy landing (T7, E12) | thump |
+| Word rise (T2, T4) | tick_1, tick_2, tick_3 in turn, quiet |
+| Letter cascade, typed keyword (T1, T5, T10) | text_ripple, or support/key_1 to key_3 for real typing |
+| Cards, rows, chips, reactions (E3, E6, E7) | pop_1 to pop_4 in turn |
+| Click, press, pixel burst (E8, E9) | click_cluster |
+| Star guide lands, logo settles (E1, E12) | click_bright |
+| Light sweep, small flying object | shimmer |
+
+### Mix
+
+1. Take cue times from the animation code. Write a cue sheet as JSON: t, file, db, pan, pitch.
+2. Run python3 scripts/mix_sfx.py cues.json SECONDS out.wav [music.wav]. It places the peak of each sound on t, limits panning, ducks the music under the effects and finishes at -1.5 dBFS.
+3. Starting levels: whooshes and thump 0 to -3 dB, pops -2 to -4 dB, ticks and ripple -6 to -9 dB, shimmer about -8 dB.
+4. Do not play the same file twice in a row unchanged. Rotate the numbered files, or change pitch by 1-3%.
+5. Pan with the movement. Keep thumps in the center.
+6. Not every movement needs a sound. One main sound per moment, and a short gap before the biggest hit.
+
+Claude cannot hear the result, so ask the user to check it by ear and name the two or three timestamps that matter most.
+
+### Rights
+
+The library was cut from other creators' posts, and the main clip was an advertisement for a sound library. If the user plans paid ads, client work or monetized videos, tell them once to use licensed versions of the sounds.
+
+## 8. Check and deliver
+
+Before sending, confirm:
+
+- ffprobe shows 60 fps and the right size, length and audio track
+- Each cue in the sheet lands within one frame of its visual hit, and most cues use the main set
+- Frames across each fast move and cut are smooth, with no blank or repeated frames
+- Text is spelled exactly as given and stays inside the frame
+- Side by side with the reference, pace and look match
+- Every text line uses a named recipe (T1-T10) and shows its accent-to-black color wave, checked frame by frame on at least one line
+- Nothing from the "Must not look AI-made" list is present
+
+Send the MP4 with one or two sentences: what it is, and anything that is a placeholder or could not be matched. For a change request, re-render only the affected scene.
