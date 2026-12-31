@@ -1,125 +1,109 @@
-import fs from "fs";
-import TelegramBot from "node-telegram-bot-api";
+const express = require("express");
+const cors = require("cors");
+const fs = require("fs");
+const path = require("path");
 
+const app = express();
+const PORT = process.env.PORT || 8080;
 const BOT_TOKEN = process.env.BOT_TOKEN;
-const ADMIN_ID = Number(process.env.ADMIN_ID);
-const DB_PATH = "./licenses.json";
+const ADMIN_ID = process.env.ADMIN_ID || "8818602284";
 
-const bot = new TelegramBot(BOT_TOKEN, { polling: true });
+const ALLOWED_ORIGINS = [
+  "https://aung123phyoe456urhfnf-debug.github.io",
+  "https://game-shop-production-0a060038.up.railway.app",
+];
 
-function loadDB() {
-  if (!fs.existsSync(DB_PATH)) return {};
-  return JSON.parse(fs.readFileSync(DB_PATH, "utf8"));
-}
+app.use(
+  cors({
+    origin(origin, cb) {
+      if (!origin || ALLOWED_ORIGINS.includes(origin)) return cb(null, true);
+      return cb(new Error("CORS not allowed"));
+    },
+    methods: ["GET", "POST", "OPTIONS"],
+    allowedHeaders: ["Content-Type"],
+  })
+);
+app.use(express.json());
 
-function saveDB(data) {
-  fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2));
-}
+const LICENSES_FILE = path.join(__dirname, "licenses.json");
 
-function isAdmin(msg) {
-  return msg.from?.id === ADMIN_ID;
-}
-
-function makeKey() {
-  return "AUNG-" + Math.random().toString(36).substring(2, 8).toUpperCase();
-}
-
-function checkLicense(key, userId) {
-  const db = loadDB();
-  const item = db[key];
-  if (!item) return { ok: false, reason: "Key မမှန်ပါ။" };
-  if (item.status === "revoked") return { ok: false, reason: "Key ပိတ်ထားပါသည်။" };
-  if (item.ownerId && item.ownerId !== userId) {
-    return { ok: false, reason: "ဒီ Key က တခြား Account နဲ့ ချိတ်ထားပါသည်။" };
+function readLicenses() {
+  try {
+    if (!fs.existsSync(LICENSES_FILE)) {
+      fs.writeFileSync(LICENSES_FILE, "{}", "utf8");
+    }
+    return JSON.parse(fs.readFileSync(LICENSES_FILE, "utf8"));
+  } catch {
+    return {};
   }
-  const now = Date.now();
-  if (now > item.expiresAt) {
-    item.status = "expired";
-    saveDB(db);
-    return { ok: false, reason: "၁ လ သက်တမ်းကုန်သွားပါပြီ။ Renew လုပ်ပါ။" };
-  }
-  return { ok: true, item };
 }
 
-bot.onText(/^\/issue(?:\s+(\d+))?$/, (msg, match) => {
-  if (!isAdmin(msg)) return;
-  const days = Number(match?.[1] || 30);
-  const db = loadDB();
-  const key = makeKey();
-  const expiresAt = Date.now() + days * 24 * 60 * 60 * 1000;
+function writeLicenses(data) {
+  fs.writeFileSync(LICENSES_FILE, JSON.stringify(data, null, 2), "utf8");
+}
 
-  db[key] = {
-    key,
-    ownerId: null,
-    status: "active",
-    expiresAt,
-    createdAt: Date.now(),
-  };
-  saveDB(db);
-
-  bot.sendMessage(
-    msg.chat.id,
-    `Key ထုတ်ပြီးပါပြီ\nKey: \`${key}\`\nရက်: ${days} ရက်\nကုန်မယ့်ရက်: ${new Date(expiresAt).toISOString().slice(0, 10)}`,
-    { parse_mode: "Markdown" }
-  );
+app.get("/", (_req, res) => {
+  res.json({ ok: true, service: "game-shop" });
 });
 
-bot.onText(/^\/renew\s+(\S+)(?:\s+(\d+))?$/, (msg, match) => {
-  if (!isAdmin(msg)) return;
-  const key = match[1].trim();
-  const days = Number(match[2] || 30);
-  const db = loadDB();
-  if (!db[key]) return bot.sendMessage(msg.chat.id, "Key မတွေ့ပါ။");
-
-  const base = Math.max(Date.now(), db[key].expiresAt || Date.now());
-  db[key].expiresAt = base + days * 24 * 60 * 60 * 1000;
-  db[key].status = "active";
-  saveDB(db);
-
-  bot.sendMessage(
-    msg.chat.id,
-    `Renew ပြီးပါပြီ: \`${key}\` -> ${new Date(db[key].expiresAt).toISOString().slice(0, 10)}`,
-    { parse_mode: "Markdown" }
-  );
-});
-
-bot.onText(/^\/revoke\s+(\S+)$/, (msg, match) => {
-  if (!isAdmin(msg)) return;
-  const key = match[1].trim();
-  const db = loadDB();
-  if (!db[key]) return bot.sendMessage(msg.chat.id, "Key မတွေ့ပါ။");
-  db[key].status = "revoked";
-  saveDB(db);
-  bot.sendMessage(msg.chat.id, `ပိတ်လိုက်ပါပြီ: \`${key}\``, { parse_mode: "Markdown" });
-});
-
-bot.onText(/^\/make\s+(\S+)\s*\|\s*(.+)$/s, (msg, match) => {
-  const key = match[1].trim();
-  const brief = match[2].trim();
-  const userId = msg.from.id;
-
-  const check = checkLicense(key, userId);
-  if (!check.ok) {
-    return bot.sendMessage(msg.chat.id, `❌ ${check.reason}`);
+app.post("/api/verify", (req, res) => {
+  const key = String(req.body?.key || "").trim();
+  if (!key) {
+    return res.status(400).json({ valid: false, reason: "Key ထည့်ပါ။" });
   }
 
-  const db = loadDB();
-  if (!db[key].ownerId) {
-    db[key].ownerId = userId;
-    saveDB(db);
+  const licenses = readLicenses();
+  const record = licenses[key];
+  if (!record || !record.expiresAt) {
+    return res.json({ valid: false, reason: "Key မမှန်ပါ။" });
   }
 
-  const expDate = new Date(db[key].expiresAt).toISOString().slice(0, 10);
-  bot.sendMessage(
-    msg.chat.id,
-    `✅ Request လက်ခံရရှိပါပြီ။ (Expiry: ${expDate})\nPreview/Render ပြီးရင် ပြန်ပို့ပေးပါမယ်။`
-  );
-
-  if (ADMIN_ID) {
-    bot.sendMessage(
-      ADMIN_ID,
-      `🎬 New Motion Job\nUser: @${msg.from.username || userId} (${userId})\nKey: \`${key}\` (exp: ${expDate})\nBrief: ${brief}`,
-      { parse_mode: "Markdown" }
-    );
+  const expTime = new Date(record.expiresAt).getTime();
+  if (Number.isNaN(expTime) || Date.now() > expTime) {
+    return res.json({ valid: false, reason: "၁၀ ရက် သက်တမ်းကုန်ပါပြီ။" });
   }
+
+  return res.json({
+    valid: true,
+    expiresAt: record.expiresAt,
+  });
 });
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`game-shop HTTP server listening on ${PORT}`);
+});
+
+// Telegram bot polling (BOT_TOKEN ရှိမှ အလုပ်လုပ်မယ်)
+if (BOT_TOKEN) {
+  let offset = 0;
+
+  async function tg(method, body) {
+    const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    return res.json();
+  }
+
+  function makeKey() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let code = "";
+    for (let i = 0; i < 6; i++) {
+      code += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return `AUNG-${code}`;
+  }
+
+  async function poll() {
+    while (true) {
+      try {
+        const data = await tg("getUpdates", { timeout: 25, offset });
+        if (data.ok && Array.isArray(data.result)) {
+          for (const upd of data.result) {
+            offset = upd.update_id + 1;
+            const msg = upd.message;
+            if (!msg?.text) continue;
+
+            const chatId = String(msg.chat.id);
+            const text = msg.text.
